@@ -4,7 +4,12 @@ import CreateForm from "./CreateForm";
 
 export const metadata = { title: "내 스노우볼 만들기 · 소복소복 눈꽃 우체국" };
 
-export default async function CreatePage() {
+export default async function CreatePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ obj?: string }>;
+}) {
+  const { obj } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -24,5 +29,5 @@ export default async function CreatePage() {
     meta.name ?? meta.full_name ?? meta.nickname ?? meta.preferred_username ?? "",
   ).slice(0, 12);
 
-  return <CreateForm userId={user.id} defaultName={defaultName} />;
+  return <CreateForm userId={user.id} defaultName={defaultName} initialObjectId={obj} />;
 }

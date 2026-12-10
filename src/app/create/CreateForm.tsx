@@ -10,12 +10,16 @@ import { createClient } from "@/lib/supabase/client";
 export default function CreateForm({
   userId,
   defaultName,
+  initialObjectId,
 }: {
   userId: string;
   defaultName: string;
+  initialObjectId?: string;
 }) {
   const router = useRouter();
-  const [selected, setSelected] = useState(OBJECTS[0]);
+  const [selected, setSelected] = useState(
+    OBJECTS.find((o) => o.id === initialObjectId) ?? OBJECTS[0],
+  );
   const [name, setName] = useState(defaultName);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");

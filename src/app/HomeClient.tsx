@@ -28,14 +28,15 @@ export default function HomeClient({
   const { palette } = selected;
 
   // 카카오 로그인 후에는 /create 로 가요. 이미 만든 사람은 거기서 자기 우체통으로 이동해요.
-  const loginWithKakao = async () => {
+  const loginWithKakao = async (withPick: boolean) => {
     setBusy(true);
     setError("");
     const supabase = createClient();
+    const next = withPick ? `/create?obj=${selected.id}` : "/create";
     const { error: err } = await supabase.auth.signInWithOAuth({
       provider: "kakao",
       options: {
-        redirectTo: `${window.location.origin}/auth/callback?next=/create`,
+        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
         scopes: "profile_nickname",
       },
     });
@@ -73,6 +74,15 @@ export default function HomeClient({
         </div>
         <p className="mt-3 text-sm opacity-60">스노우볼을 눌러서 흔들어보세요</p>
 
+        <section className="mt-10 w-full">
+          <h2 className="font-display text-center text-xl">
+            {globeSlug ? "다른 친구들도 구경해보세요" : "1. 가운데에 둘 친구를 골라보세요"}
+          </h2>
+          <div className="mt-4">
+            <ObjectPicker selected={selected} onSelect={setSelected} />
+          </div>
+        </section>
+
         {error && (
           <p role="alert" className="mt-6 text-center text-sm font-bold text-[#c0392b]">
             {error}
@@ -96,11 +106,11 @@ export default function HomeClient({
           ) : loggedIn ? (
             <>
               <Link
-                href="/create"
+                href={`/create?obj=${selected.id}`}
                 className="block w-full rounded-2xl py-4 text-center text-lg font-bold text-white shadow-md transition active:scale-[0.98]"
                 style={{ background: palette.accent }}
               >
-                스노우볼 만들기
+                이 친구로 스노우볼 만들기
               </Link>
               <button type="button" onClick={logout} className="text-sm underline opacity-60">
                 로그아웃
@@ -111,19 +121,18 @@ export default function HomeClient({
               <button
                 type="button"
                 disabled={busy}
-                onClick={loginWithKakao}
+                onClick={() => loginWithKakao(true)}
                 className="w-full rounded-2xl bg-[#FEE500] py-4 text-lg font-bold text-[#191919] shadow-md transition active:scale-[0.98] disabled:opacity-60"
               >
-                {busy ? "잠시만요…" : "스노우볼 만들기"}
+                {busy ? "잠시만요…" : "2. 이 친구로 스노우볼 만들기"}
               </button>
               <button
                 type="button"
                 disabled={busy}
-                onClick={loginWithKakao}
-                className="w-full rounded-2xl border-2 bg-white/60 py-4 text-lg font-bold transition active:scale-[0.98] disabled:opacity-60"
-                style={{ borderColor: palette.accent, color: palette.ink }}
+                onClick={() => loginWithKakao(false)}
+                className="text-center text-sm underline opacity-70 disabled:opacity-40"
               >
-                내 스노우볼 보러가기
+                이미 만들었어요 · 내 스노우볼 보러가기
               </button>
               <p className="text-center text-xs opacity-60">
                 카카오로 로그인해요. 닉네임만 화면에 써요. 이메일과 사진은 선택 사항이에요.
@@ -131,13 +140,6 @@ export default function HomeClient({
             </>
           )}
         </div>
-
-        <section className="mt-12 w-full">
-          <h2 className="font-display text-center text-xl">가운데에 둘 친구를 골라보세요</h2>
-          <div className="mt-4">
-            <ObjectPicker selected={selected} onSelect={setSelected} />
-          </div>
-        </section>
 
         <section className="mt-14 w-full">
           <h2 className="font-display text-center text-xl">이렇게 쓰는 거예요</h2>
