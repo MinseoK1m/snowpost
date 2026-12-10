@@ -105,6 +105,7 @@ export default function Snowball({
   const turbRef = useRef(0);
   const sceneRef = useRef<HTMLDivElement>(null);
   const tiltTarget = useRef(0);
+  const gravRef = useRef({ x: 0, y: 9.8, z: 0 });
   const tiltNow = useRef(0);
   const flakesRef = useRef<Flake[]>([]);
   const snowColorRef = useRef(palette.snow);
@@ -288,11 +289,21 @@ export default function Snowball({
         shake(Math.min(1.8, g / 24));
         return;
       }
-      // 거의 정지 상태일 때만 중력 방향으로 기울기를 읽어요 (폰을 눕힌 경우는 제외)
-      if (g > 7 && g < 13 && Math.abs(a.z ?? 0) < 7) {
+      // 중력 방향만 남기도록 센서 값을 천천히 따라가게(저역 필터) 해요
+      const gv = gravRef.current;
+      gv.x += ((a.x ?? 0) - gv.x) * 0.06;
+      gv.y += ((a.y ?? 0) - gv.y) * 0.06;
+      gv.z += ((a.z ?? 0) - gv.z) * 0.06;
+      const gl = Math.hypot(gv.x, gv.y, gv.z);
+      // 폰이 거의 세워져 있을 때만 기울기를 반영해요 (눕히거나 뒤집으면 무시)
+      if (gl > 6 && gv.y > 3.5 && Math.abs(gv.z) < gl * 0.8) {
         const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-        const ang = (Math.atan2(a.x ?? 0, a.y ?? 1) * 180) / Math.PI;
-        tiltTarget.current = Math.max(-40, Math.min(40, ios ? -ang : ang));
+        let ang = (Math.atan2(gv.x, gv.y) * 180) / Math.PI;
+        if (ios) ang = -ang;
+        if (Math.abs(ang) < 4) ang = 0; // 작은 흔들림은 무시
+        tiltTarget.current = Math.max(-35, Math.min(35, ang));
+      } else {
+        tiltTarget.current = 0;
       }
     };
     window.addEventListener("devicemotion", onMotion);
