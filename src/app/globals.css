@@ -111,7 +111,113 @@ body {
   animation: aurora 7s ease-in-out infinite;
 }
 
+/* 오브제(눈사람·트리 등)가 살아 움직여요 */
+.obj-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: obj-blink 4.6s ease-in-out infinite;
+}
+@keyframes obj-blink {
+  0%, 90%, 100% { transform: scaleY(1); }
+  94% { transform: scaleY(0.08); }
+}
+
+.obj-breathe { animation: obj-breathe 3.6s ease-in-out infinite; }
+@keyframes obj-breathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.015, 1.03); }
+}
+
+.obj-scarf { animation: obj-scarf 2.8s ease-in-out infinite; }
+@keyframes obj-scarf {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(7deg); }
+}
+
+.obj-hop { animation: obj-hop 1.2s ease-in-out infinite; }
+@keyframes obj-hop {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.4px); }
+}
+
+.obj-arm-l { animation: obj-arm-l 1.2s ease-in-out infinite; }
+@keyframes obj-arm-l {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(26deg); }
+}
+.obj-arm-r { animation: obj-arm-r 1.2s ease-in-out infinite; animation-delay: -0.6s; }
+@keyframes obj-arm-r {
+  0%, 100% { transform: rotate(8deg); }
+  50% { transform: rotate(-26deg); }
+}
+
+.obj-leg-a { animation: obj-leg 1.2s ease-in-out infinite; }
+.obj-leg-b { animation: obj-leg 1.2s ease-in-out infinite; animation-delay: -0.6s; }
+@keyframes obj-leg {
+  0%, 100% { transform: rotate(16deg); }
+  50% { transform: rotate(-16deg); }
+}
+
+.obj-wag { animation: obj-wag 1.5s ease-in-out infinite; }
+@keyframes obj-wag {
+  0%, 100% { transform: rotate(-10deg); }
+  50% { transform: rotate(16deg); }
+}
+
+.obj-ear { animation: obj-ear 5s ease-in-out infinite; }
+@keyframes obj-ear {
+  0%, 90%, 100% { transform: rotate(0deg); }
+  94% { transform: rotate(-9deg); }
+  97% { transform: rotate(3deg); }
+}
+
+.obj-nod { animation: obj-nod 3.8s ease-in-out infinite; }
+@keyframes obj-nod {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(2.5deg); }
+}
+
+.obj-smoke {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: obj-smoke 3.6s ease-out infinite;
+  opacity: 0;
+}
+@keyframes obj-smoke {
+  0% { transform: translate(0, 0) scale(0.5); opacity: 0; }
+  20% { opacity: 0.85; }
+  100% { transform: translate(5px, -16px) scale(1.5); opacity: 0; }
+}
+
+.obj-flicker { animation: obj-flicker 2.6s ease-in-out infinite; }
+@keyframes obj-flicker {
+  0%, 100% { opacity: 1; }
+  45% { opacity: 0.7; }
+  60% { opacity: 0.95; }
+}
+
+.obj-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: obj-twinkle 2.4s ease-in-out infinite;
+}
+@keyframes obj-twinkle {
+  0%, 100% { opacity: 0.45; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+.obj-rock { animation: obj-rock 5s ease-in-out infinite; }
+@keyframes obj-rock {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .obj-blink, .obj-breathe, .obj-scarf, .obj-hop, .obj-arm-l, .obj-arm-r,
+  .obj-leg-a, .obj-leg-b, .obj-wag, .obj-ear, .obj-nod, .obj-smoke,
+  .obj-flicker, .obj-twinkle, .obj-rock {
+    animation: none;
+  }
   .animate-wobble,
   .animate-drop,
   .animate-bob,
