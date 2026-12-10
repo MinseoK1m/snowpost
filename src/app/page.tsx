@@ -1,69 +1,120 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import Snowball from "@/components/Snowball";
+import ObjectPicker from "@/components/ObjectPicker";
+import { OBJECTS } from "@/lib/objects";
+import { createClient } from "@/lib/supabase/client";
+
+const STEPS = [
+  { n: "1", title: "스노우볼 만들기", body: "가운데 둘 오브제를 고르면 스노우볼 색이 바뀌어요." },
+  { n: "2", title: "링크 보내기", body: "친구들은 로그인 없이 편지를 부칠 수 있어요." },
+  { n: "3", title: "12월 25일 배달", body: "그날 소복이 쌓인 편지를 한꺼번에 열어봐요." },
+];
 
 export default function Home() {
+  const router = useRouter();
+  const [selected, setSelected] = useState(OBJECTS[0]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const { palette } = selected;
+
+  const start = async () => {
+    setBusy(true);
+    setError("");
+    const supabase = createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (user) {
+      router.push("/create");
+      return;
+    }
+    const { error: err } = await supabase.auth.signInWithOAuth({
+      provider: "kakao",
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback?next=/create`,
+        scopes: "profile_nickname",
+      },
+    });
+    if (err) {
+      setError("로그인을 시작하지 못했어요. 잠시 뒤에 다시 해주세요.");
+      setBusy(false);
+    }
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <main
+      className="min-h-screen overflow-x-hidden px-5 pb-16 pt-8 transition-colors duration-700"
+      style={{ background: palette.page, color: palette.ink }}
+    >
+      <div className="mx-auto flex max-w-md flex-col items-center">
+        <p className="text-sm opacity-70">소복소복 눈꽃 우체국</p>
+
+        <h1 className="font-display mt-3 text-center text-[2.6rem] leading-[1.15]">
+          소복소복
+          <br />
+          눈꽃 우체국
+        </h1>
+        <p className="mt-3 text-center text-base opacity-80">
+          친구에게 12/25에 전달될 편지를 남겨보세요~
+        </p>
+
+        <div className="mt-8 w-full">
+          <Snowball def={selected} ownerName="민서" />
+        </div>
+        <p className="mt-3 text-sm opacity-60">스노우볼을 눌러서 흔들어보세요</p>
+
+        <section className="mt-10 w-full">
+          <h2 className="font-display text-center text-xl">가운데에 둘 친구를 골라주세요</h2>
+          <div className="mt-4">
+            <ObjectPicker selected={selected} onSelect={setSelected} />
+          </div>
+        </section>
+
+        {error && (
+          <p role="alert" className="mt-6 text-center text-sm font-bold text-[#c0392b]">
+            {error}
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+        )}
+
+        <button
+          type="button"
+          disabled={busy}
+          className="mt-10 w-full rounded-2xl bg-[#FEE500] py-4 text-lg font-bold text-[#191919] shadow-md transition active:scale-[0.98] disabled:opacity-60"
+          onClick={start}
+        >
+          {busy ? "잠시만요…" : "카카오로 내 스노우볼 만들기"}
+        </button>
+        <p className="mt-2 text-xs opacity-60">닉네임만 화면에 써요. 이메일과 사진은 선택 사항이에요.</p>
+
+        <section className="mt-14 w-full">
+          <h2 className="font-display text-center text-xl">이렇게 쓰는 거예요</h2>
+          <ol className="mt-5 space-y-3">
+            {STEPS.map((s) => (
+              <li
+                key={s.n}
+                className="flex items-start gap-4 rounded-2xl p-4 transition-colors duration-700"
+                style={{ background: "color-mix(in srgb, currentColor 8%, transparent)" }}
+              >
+                <span
+                  className="font-display grid h-9 w-9 shrink-0 place-items-center rounded-full text-white"
+                  style={{ background: palette.accent }}
+                >
+                  {s.n}
+                </span>
+                <div>
+                  <p className="font-display text-lg leading-tight">{s.title}</p>
+                  <p className="mt-1 text-sm opacity-75">{s.body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <footer className="mt-12 text-xs opacity-50">© 2026 소복소복 눈꽃 우체국</footer>
+      </div>
+    </main>
   );
 }
