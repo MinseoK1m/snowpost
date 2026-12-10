@@ -1,0 +1,170 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import Snowball from "@/components/Snowball";
+import ObjectPicker from "@/components/ObjectPicker";
+import { OBJECTS } from "@/lib/objects";
+import { createClient } from "@/lib/supabase/client";
+
+const STEPS = [
+  { n: "1", title: "스노우볼 만들기", body: "가운데 둘 오브제를 고르면 스노우볼 색이 바뀌어요." },
+  { n: "2", title: "링크 보내기", body: "친구들은 로그인 없이 편지를 부칠 수 있어요." },
+  { n: "3", title: "12월 25일 배달", body: "그날 소복이 쌓인 편지를 한꺼번에 열어봐요." },
+];
+
+export default function HomeClient({
+  loggedIn,
+  globeSlug,
+}: {
+  loggedIn: boolean;
+  globeSlug: string | null;
+}) {
+  const router = useRouter();
+  const [selected, setSelected] = useState(OBJECTS[0]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const { palette } = selected;
+
+  // 카카오 로그인 후에는 /create 로 가요. 이미 만든 사람은 거기서 자기 우체통으로 이동해요.
+  const loginWithKakao = async () => {
+    setBusy(true);
+    setError("");
+    const supabase = createClient();
+    const { error: err } = await supabase.auth.signInWithOAuth({
+      provider: "kakao",
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback?next=/create`,
+        scopes: "profile_nickname",
+      },
+    });
+    if (err) {
+      setError("로그인을 시작하지 못했어요. 잠시 뒤에 다시 해주세요.");
+      setBusy(false);
+    }
+  };
+
+  const logout = async () => {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    router.refresh();
+  };
+
+  return (
+    <main
+      className="min-h-screen overflow-x-hidden px-5 pb-16 pt-8 transition-colors duration-700"
+      style={{ background: palette.page, color: palette.ink }}
+    >
+      <div className="mx-auto flex max-w-md flex-col items-center">
+        <p className="text-sm opacity-70">소복소복 눈꽃 우체국</p>
+
+        <h1 className="font-display mt-3 text-center text-[2.6rem] leading-[1.15]">
+          소복소복
+          <br />
+          눈꽃 우체국
+        </h1>
+        <p className="mt-3 text-center text-base opacity-80">
+          친구에게 12/25에 전달될 편지를 남겨보세요~
+        </p>
+
+        <div className="mt-8 w-full">
+          <Snowball def={selected} ownerName="소복이" letterCount={12} />
+        </div>
+        <p className="mt-3 text-sm opacity-60">스노우볼을 눌러서 흔들어보세요</p>
+
+        {error && (
+          <p role="alert" className="mt-6 text-center text-sm font-bold text-[#c0392b]">
+            {error}
+          </p>
+        )}
+
+        <div className="mt-8 flex w-full flex-col gap-3">
+          {loggedIn && globeSlug ? (
+            <>
+              <Link
+                href={`/s/${globeSlug}`}
+                className="block w-full rounded-2xl py-4 text-center text-lg font-bold text-white shadow-md transition active:scale-[0.98]"
+                style={{ background: palette.accent }}
+              >
+                내 스노우볼 보러가기
+              </Link>
+              <button type="button" onClick={logout} className="text-sm underline opacity-60">
+                로그아웃
+              </button>
+            </>
+          ) : loggedIn ? (
+            <>
+              <Link
+                href="/create"
+                className="block w-full rounded-2xl py-4 text-center text-lg font-bold text-white shadow-md transition active:scale-[0.98]"
+                style={{ background: palette.accent }}
+              >
+                스노우볼 만들기
+              </Link>
+              <button type="button" onClick={logout} className="text-sm underline opacity-60">
+                로그아웃
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={loginWithKakao}
+                className="w-full rounded-2xl bg-[#FEE500] py-4 text-lg font-bold text-[#191919] shadow-md transition active:scale-[0.98] disabled:opacity-60"
+              >
+                {busy ? "잠시만요…" : "스노우볼 만들기"}
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={loginWithKakao}
+                className="w-full rounded-2xl border-2 bg-white/60 py-4 text-lg font-bold transition active:scale-[0.98] disabled:opacity-60"
+                style={{ borderColor: palette.accent, color: palette.ink }}
+              >
+                내 스노우볼 보러가기
+              </button>
+              <p className="text-center text-xs opacity-60">
+                카카오로 로그인해요. 닉네임만 화면에 써요. 이메일과 사진은 선택 사항이에요.
+              </p>
+            </>
+          )}
+        </div>
+
+        <section className="mt-12 w-full">
+          <h2 className="font-display text-center text-xl">가운데에 둘 친구를 골라보세요</h2>
+          <div className="mt-4">
+            <ObjectPicker selected={selected} onSelect={setSelected} />
+          </div>
+        </section>
+
+        <section className="mt-14 w-full">
+          <h2 className="font-display text-center text-xl">이렇게 쓰는 거예요</h2>
+          <ol className="mt-5 space-y-3">
+            {STEPS.map((s) => (
+              <li
+                key={s.n}
+                className="flex items-start gap-4 rounded-2xl p-4 transition-colors duration-700"
+                style={{ background: "color-mix(in srgb, currentColor 8%, transparent)" }}
+              >
+                <span
+                  className="font-display grid h-9 w-9 shrink-0 place-items-center rounded-full text-white"
+                  style={{ background: palette.accent }}
+                >
+                  {s.n}
+                </span>
+                <div>
+                  <p className="font-display text-lg leading-tight">{s.title}</p>
+                  <p className="mt-1 text-sm opacity-75">{s.body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <footer className="mt-12 text-xs opacity-50">© 2026 소복소복 눈꽃 우체국</footer>
+      </div>
+    </main>
+  );
+}
