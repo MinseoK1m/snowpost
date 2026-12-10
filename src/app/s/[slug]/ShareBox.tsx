@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { shareText } from "@/lib/copy";
 
 export default function ShareBox({ name, accent }: { name: string; accent: string }) {
   const [copied, setCopied] = useState(false);
 
   const share = async () => {
     const url = window.location.href;
-    const text = `${name}의 스노우볼을 흔들어줘! 12/25에 전달될 편지를 남겨보세요~`;
+    const text = shareText(name);
     if (typeof navigator.share === "function") {
       try {
         await navigator.share({ title: "소복소복 눈꽃 우체국", text, url });

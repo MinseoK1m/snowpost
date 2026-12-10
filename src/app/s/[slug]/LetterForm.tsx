@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { compressPhoto } from "@/lib/compress";
 import { SnowSpinner } from "@/components/SnowLoader";
 import { playSend } from "@/lib/sound";
+import { LETTER_TITLE, ga } from "@/lib/copy";
 
 const MAX = 500;
 
@@ -102,11 +103,12 @@ export default function LetterForm({
 
   return (
     <form onSubmit={submit} className="mt-10 w-full">
-      <h2 className="font-display text-center text-xl">
-        {ownerName}에게 편지 부치기
-      </h2>
-      <p className="mt-1 text-center text-sm opacity-75">
-        {when}에 전달돼요. 그때까지는 {ownerName}도 읽을 수 없어요.
+      <h2 className="font-display text-center text-2xl">{LETTER_TITLE}</h2>
+      <p className="mt-2 text-center text-sm opacity-75">
+        {ownerName}
+        {ga(ownerName)} {when}에 열어볼 거예요.
+        <br />
+        그때까지는 {ownerName}도 읽을 수 없어요.
       </p>
 
       <input

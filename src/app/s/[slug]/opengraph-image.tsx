@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { renderCard, OG_SIZE } from "@/lib/og";
 import { OBJECTS } from "@/lib/objects";
+import { ga } from "@/lib/copy";
 
 export const alt = "스노우볼 우체통";
 export const size = OG_SIZE;
@@ -23,7 +24,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const name = data?.owner_name ?? "친구";
   return renderCard({
     def,
-    title: [`${name}의`, "스노우볼을", "흔들어줘!"],
-    subtitle: ["12/25에 전달될 편지를", "남겨보세요~"],
+    title: [`${name}${ga(name)}`, "너한테 듣고 싶은", "말이 있대"],
+    subtitle: ["올해 못 한 말,", "여기 두고 가"],
   });
 }

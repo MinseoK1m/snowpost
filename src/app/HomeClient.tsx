@@ -8,6 +8,7 @@ import ObjectPicker from "@/components/ObjectPicker";
 import { OBJECTS } from "@/lib/objects";
 import { createClient } from "@/lib/supabase/client";
 import { SnowSpinner } from "@/components/SnowLoader";
+import { HOME_SUB, HOME_TITLE, SERVICE_NAME } from "@/lib/copy";
 
 const STEPS = [
   { n: "1", title: "스노우볼 만들기", body: "가운데 둘 오브제를 고르면 스노우볼 색이 바뀌어요." },
@@ -59,16 +60,14 @@ export default function HomeClient({
       style={{ background: palette.page, color: palette.ink }}
     >
       <div className="mx-auto flex max-w-md flex-col items-center">
-        <p className="text-sm opacity-70">소복소복 눈꽃 우체국</p>
+        <p className="text-sm opacity-70">{SERVICE_NAME}</p>
 
         <h1 className="font-display mt-3 text-center text-[2.6rem] leading-[1.15]">
-          소복소복
+          {HOME_TITLE[0]}
           <br />
-          눈꽃 우체국
+          {HOME_TITLE[1]}
         </h1>
-        <p className="mt-3 text-center text-base opacity-80">
-          친구에게 12/25에 전달될 편지를 남겨보세요~
-        </p>
+        <p className="mt-3 text-center text-base opacity-80">{HOME_SUB}</p>
 
         <div className="mt-8 w-full">
           <Snowball def={selected} ownerName="소복이" letterCount={12} />

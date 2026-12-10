@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { deliveryLabel, isDelivered } from "@/lib/delivery";
 import LetterForm from "./LetterForm";
 import ShareBox from "./ShareBox";
+import { LETTER_TITLE, wantsToHear } from "@/lib/copy";
 import EditDesign from "./EditDesign";
 import PolaroidWall, { type WallLetter } from "./PolaroidWall";
 
@@ -20,8 +21,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     .eq("slug", slug)
     .maybeSingle();
   const name = data?.owner_name ?? "친구";
-  const title = `${name}의 스노우볼을 흔들어줘!`;
-  const description = "12/25에 전달될 편지를 남겨보세요~";
+  const title = wantsToHear(name);
+  const description = `${LETTER_TITLE}. 12/25에 열어볼 편지를 남겨보세요`;
   return {
     title: `${name}의 스노우볼 우체통`,
     description,
