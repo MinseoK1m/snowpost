@@ -74,10 +74,14 @@ function groundPath(m: number, scale: number, wave: number) {
   return d + " L160 200 Z";
 }
 
+// i번째 친구가 x 위치에서 앉는 높이
+function floorY(i: number, x: number, moundH: number) {
+  return Math.round((1 + rnd(i * 3 + 2) * Math.max(2, surfaceH(x, moundH) - 9)) * 10) / 10;
+}
+
 function restPos(i: number, moundH: number) {
   const x = Math.round((50 + (rnd(i * 3 + 1) * 2 - 1) * 33) * 10) / 10;
-  const surf = surfaceH(x, moundH);
-  const y = Math.round((1 + rnd(i * 3 + 2) * Math.max(2, surf - 9)) * 10) / 10;
+  const y = floorY(i, x, moundH);
   const rot = Math.round((rnd(i * 3 + 3) - 0.5) * 44);
   return { x, y, rot };
 }
@@ -210,20 +214,20 @@ export default function Snowball({
       for (let i = 0; i < n; i++) {
         const el = charmEls.current[i];
         if (!el) continue;
-        const tgt = restPos(i, moundRef.current);
         let s = charmStates.current[i];
         if (!s) {
-          s = { x: tgt.x, y: tgt.y, vx: 0, vy: 0, rot: tgt.rot, vr: 0, phase: i * 1.7 };
+          const home = restPos(i, moundRef.current);
+          s = { x: home.x, y: home.y, vx: 0, vy: 0, rot: home.rot, vr: 0, phase: i * 1.7 };
           charmStates.current[i] = s;
         }
+        // 착지한 자리(지금 x 위치의 눈 표면)가 바닥이에요. 원래 자리로 돌아가지 않아요.
+        const tgt = { y: floorY(i, s.x, moundRef.current) };
 
         const settled = s.y <= tgt.y + 0.01 && Math.abs(s.vy) < 0.12;
         if (settled) {
           s.y = tgt.y;
           s.vy = 0;
           s.vx = 0;
-          s.x += (tgt.x - s.x) * 0.06 * dt;
-          s.rot += (tgt.rot - s.rot) * 0.1 * dt;
           s.vr = 0;
         } else {
           s.vy -= 0.045 * dt;
@@ -235,7 +239,6 @@ export default function Snowball({
           s.x += s.vx * dt;
           s.y += s.vy * dt;
           s.rot += s.vr * dt;
-          s.x += (tgt.x - s.x) * 0.004 * dt;
 
           // 유리 벽에 부딪히면 튕겨요
           const cx = s.x - 50;
