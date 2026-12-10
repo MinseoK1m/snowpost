@@ -103,10 +103,6 @@ export default function Snowball({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const frontCanvasRef = useRef<HTMLCanvasElement>(null);
   const turbRef = useRef(0);
-  const sceneRef = useRef<HTMLDivElement>(null);
-  const tiltTarget = useRef(0);
-  const gravRef = useRef({ x: 0, y: 9.8, z: 0 });
-  const tiltNow = useRef(0);
   const flakesRef = useRef<Flake[]>([]);
   const snowColorRef = useRef(palette.snow);
   const lastShakeRef = useRef(0);
@@ -163,12 +159,6 @@ export default function Snowball({
       const dt = Math.min(2.5, (now - last) / 16.67);
       last = now;
       t += 0.016 * dt;
-
-      // 폰을 기울이면 눈바닥이 항상 수평을 유지해요
-      tiltNow.current += (tiltTarget.current - tiltNow.current) * 0.08 * dt;
-      if (sceneRef.current) {
-        sceneRef.current.style.transform = `rotate(${tiltNow.current.toFixed(2)}deg)`;
-      }
 
       // 흔든 뒤 한동안 이어지는 소용돌이(점점 잦아들어요)
       const turb = turbRef.current;
@@ -289,22 +279,6 @@ export default function Snowball({
         shake(Math.min(1.8, g / 24));
         return;
       }
-      // 중력 방향만 남기도록 센서 값을 천천히 따라가게(저역 필터) 해요
-      const gv = gravRef.current;
-      gv.x += ((a.x ?? 0) - gv.x) * 0.06;
-      gv.y += ((a.y ?? 0) - gv.y) * 0.06;
-      gv.z += ((a.z ?? 0) - gv.z) * 0.06;
-      const gl = Math.hypot(gv.x, gv.y, gv.z);
-      // 폰이 거의 세워져 있을 때만 기울기를 반영해요 (눕히거나 뒤집으면 무시)
-      if (gl > 6 && gv.y > 3.5 && Math.abs(gv.z) < gl * 0.8) {
-        const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-        let ang = (Math.atan2(gv.x, gv.y) * 180) / Math.PI;
-        if (ios) ang = -ang;
-        if (Math.abs(ang) < 4) ang = 0; // 작은 흔들림은 무시
-        tiltTarget.current = Math.max(-35, Math.min(35, ang));
-      } else {
-        tiltTarget.current = 0;
-      }
     };
     window.addEventListener("devicemotion", onMotion);
     return () => window.removeEventListener("devicemotion", onMotion);
@@ -337,7 +311,7 @@ export default function Snowball({
           background: `linear-gradient(180deg, ${palette.sky1}, ${palette.sky2})`,
         }}
       >
-        <div ref={sceneRef} className="absolute inset-0 will-change-transform">
+        <div className="absolute inset-0">
         <canvas
           ref={canvasRef}
           width={SIZE}
