@@ -80,28 +80,90 @@ function noiseBuffer(c: AudioContext, dur: number) {
   return buf;
 }
 
-const SCALE = [1318.5, 1568, 1760, 2093, 2349.3, 2637]; // E6 G6 A6 C7 D7 E7
+const TWINKLE = [2093, 2349.3, 2637, 3136]; // C7 D7 E7 G7 (아주 작은 반짝임용)
 
-// 스노우볼을 흔들 때: 짤랑짤랑
+// 잡음을 좁은 대역으로 걸러내면 소리가 많이 줄어서, 그만큼 키워 줘요
+const NOISE_BOOST = 5;
+
+let longNoise: AudioBuffer | null = null;
+function sharedNoise(c: AudioContext) {
+  if (!longNoise || longNoise.sampleRate !== c.sampleRate) longNoise = noiseBuffer(c, 2);
+  return longNoise;
+}
+
+// 스노우볼을 흔들 때: 포근한 눈이 샤라라락 흩날리는 소리
 export function playShake(power = 1) {
   const c = getCtx();
-  if (!c) return;
-  const n = 6 + Math.round(power * 3);
+  if (!c || !master) return;
+  const p = Math.min(1.6, power);
   const t = c.currentTime;
-  for (let i = 0; i < n; i++) {
-    const f = SCALE[Math.floor(Math.random() * SCALE.length)];
-    chime(c, t + i * 0.055 + Math.random() * 0.05, f, 0.6 + Math.random() * 0.6, 0.035 + Math.random() * 0.04);
+  const noise = sharedNoise(c);
+
+  // 1) 포근하게 깔리는 바람 같은 바닥 소리
+  {
+    const src = c.createBufferSource();
+    src.buffer = noise;
+    const lp = c.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = 1500;
+    const hp = c.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.value = 260;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.09 * p * NOISE_BOOST * 0.6, t + 0.28);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
+    src.connect(hp).connect(lp).connect(g).connect(master);
+    src.start(t, Math.random() * 0.5, 1.7);
+  }
+
+  // 2) 샤라라락: 아주 짧고 고운 알갱이들이 흩어져요
+  const grains = 16 + Math.round(p * 6);
+  for (let i = 0; i < grains; i++) {
+    const k = i / grains;
+    const at = t + 0.02 + k * 0.95 + Math.random() * 0.04;
+    const dur = 0.05 + Math.random() * 0.08;
+    const src = c.createBufferSource();
+    src.buffer = noise;
+    const bp = c.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = 2600 + Math.random() * 4400; // 폰 스피커에서도 들리게 너무 높지 않게
+    bp.Q.value = 1.6 + Math.random() * 1.6;
+    const g = c.createGain();
+    const vol = (0.11 + Math.random() * 0.09) * p * (1 - k * 0.6) * NOISE_BOOST;
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.linearRampToValueAtTime(vol, at + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    src.connect(bp).connect(g).connect(master);
+    src.start(at, Math.random() * 1.5, dur + 0.02);
+  }
+
+  // 3) 눈에 반짝 빛이 스치는 듯한 아주 작은 소리
+  for (let i = 0; i < 3; i++) {
+    const f = TWINKLE[Math.floor(Math.random() * TWINKLE.length)];
+    chime(c, t + 0.1 + i * 0.22 + Math.random() * 0.1, f, 0.55, 0.02);
   }
 }
 
-// 장식이 눈 위에 내려앉을 때: 톡
+// 장식이 눈 위에 내려앉을 때: 폭신
 export function playLand() {
   const c = getCtx();
-  if (!c) return;
+  if (!c || !master) return;
   const now = performance.now();
   if (now - lastLand < 80 || Math.random() < 0.4) return;
   lastLand = now;
-  chime(c, c.currentTime, 2000 + Math.random() * 900, 0.09, 0.02);
+  const t = c.currentTime;
+  const src = c.createBufferSource();
+  src.buffer = sharedNoise(c);
+  const lp = c.createBiquadFilter();
+  lp.type = "lowpass";
+  lp.frequency.value = 900 + Math.random() * 500;
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(0.07 * NOISE_BOOST * 0.6, t + 0.006);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+  src.connect(lp).connect(g).connect(master);
+  src.start(t, Math.random() * 1.5, 0.12);
 }
 
 // 편지를 부칠 때: 쓱 + 딩동
@@ -118,7 +180,7 @@ export function playSend() {
   bp.frequency.exponentialRampToValueAtTime(2600, t + 0.26);
   const g = c.createGain();
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.linearRampToValueAtTime(0.1, t + 0.12);
+  g.gain.linearRampToValueAtTime(0.1 * NOISE_BOOST * 0.5, t + 0.12);
   g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
   src.connect(bp).connect(g).connect(master);
   src.start(t);
