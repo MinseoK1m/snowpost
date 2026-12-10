@@ -1,0 +1,68 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # 서버 값(Variables)을 넣기 전에는 건너뛰어요
+    if: ${{ vars.SITE_URL != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npx tsc --noEmit
+
+      - name: Build (standalone)
+        env:
+          DEPLOY_TARGET: server
+          NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+        run: npm run build
+
+      - name: Package
+        run: |
+          set -e
+          cp -r .next/static .next/standalone/.next/static
+          cp -r public .next/standalone/public
+          tar -czf release.tar.gz -C .next/standalone .
+
+      - name: SSH setup
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          set -e
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Upload and activate
+        env:
+          HOST: ${{ secrets.SSH_HOST }}
+          REL: ${{ github.sha }}
+        run: |
+          set -e
+          SSH="ssh -i $HOME/.ssh/id_deploy -o StrictHostKeyChecking=yes deploy@$HOST"
+          scp -i "$HOME/.ssh/id_deploy" -o StrictHostKeyChecking=yes release.tar.gz "deploy@$HOST:/tmp/release-$REL.tar.gz"
+          $SSH "set -e; mkdir -p /var/www/snowpost/releases/$REL && tar -xzf /tmp/release-$REL.tar.gz -C /var/www/snowpost/releases/$REL && rm -f /tmp/release-$REL.tar.gz && snowpost-activate $REL"
