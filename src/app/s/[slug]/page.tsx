@@ -6,6 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 import { deliveryLabel, isDelivered } from "@/lib/delivery";
 import LetterForm from "./LetterForm";
 import ShareBox from "./ShareBox";
+import EditDesign from "./EditDesign";
+import PolaroidWall, { type WallLetter } from "./PolaroidWall";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -47,16 +49,34 @@ export default async function GlobePage({ params }: Props) {
   const { data: count } = await supabase.rpc("letter_count", { p_slug: slug });
   const total = typeof count === "number" ? count : 0;
 
-  const letters =
+  const rawLetters =
     isOwner && delivered
       ? ((
           await supabase
             .from("letters")
-            .select("id, sender_name, body, created_at")
+            .select("id, sender_name, body, photo_path, created_at")
             .eq("globe_id", globe.id)
             .order("created_at", { ascending: true })
         ).data ?? [])
       : [];
+
+  // 사진은 비공개 저장소라서, 주인에게만 1시간짜리 임시 주소를 만들어줘요
+  const paths = rawLetters.map((l) => l.photo_path).filter((p): p is string => !!p);
+  const urlByPath = new Map<string, string>();
+  if (paths.length > 0) {
+    const { data: signed } = await supabase.storage
+      .from("letter-photos")
+      .createSignedUrls(paths, 3600);
+    for (const s of signed ?? []) {
+      if (s.path && s.signedUrl) urlByPath.set(s.path, s.signedUrl);
+    }
+  }
+  const letters: WallLetter[] = rawLetters.map((l) => ({
+    id: l.id,
+    sender_name: l.sender_name,
+    body: l.body,
+    photoUrl: l.photo_path ? (urlByPath.get(l.photo_path) ?? null) : null,
+  }));
 
   return (
     <main
@@ -79,6 +99,12 @@ export default async function GlobePage({ params }: Props) {
                 : `${when}에 한꺼번에 열려요. 그때까지는 나도 볼 수 없어요.`}
             </p>
             {!delivered && <ShareBox name={globe.owner_name} accent={palette.accent} />}
+            <EditDesign
+              globeId={globe.id}
+              objectId={globe.object_id}
+              ownerName={globe.owner_name}
+              accent={palette.accent}
+            />
           </section>
         ) : delivered ? (
           <p className="mt-10 text-center opacity-80">
@@ -94,20 +120,11 @@ export default async function GlobePage({ params }: Props) {
         )}
 
         {isOwner && delivered && (
-          <ul className="mt-8 w-full space-y-3">
-            {letters.length === 0 && (
-              <li className="text-center opacity-70">도착한 편지가 없어요.</li>
-            )}
-            {letters.map((l) => (
-              <li
-                key={l.id}
-                className="rounded-2xl bg-white/90 p-4 text-[#222] shadow-sm"
-              >
-                <p className="whitespace-pre-wrap break-words">{l.body}</p>
-                <p className="mt-2 text-right text-sm text-[#777]">- {l.sender_name}</p>
-              </li>
-            ))}
-          </ul>
+          letters.length === 0 ? (
+            <p className="mt-8 text-center opacity-70">도착한 편지가 없어요.</p>
+          ) : (
+            <PolaroidWall letters={letters} />
+          )
         )}
       </div>
     </main>
