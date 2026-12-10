@@ -95,11 +95,17 @@ export const OBJECTS: ObjectDef[] = [
           points="50,6 53,13 60,13 54.5,17.5 56.5,24.5 50,20.5 43.5,24.5 45.5,17.5 40,13 47,13"
           fill="#ffd34d"
         />
-        <circle cx="42" cy="58" r="3" fill="#e0526a" />
-        <circle cx="60" cy="52" r="3" fill="#ffd34d" />
-        <circle cx="36" cy="78" r="3" fill="#ffd34d" />
-        <circle cx="52" cy="72" r="3" fill="#e0526a" />
-        <circle cx="68" cy="79" r="3" fill="#e0526a" />
+        {/* 얼굴 */}
+        <circle className="obj-blink" cx="44.5" cy="52" r="2" fill="#2b2b3a" />
+        <circle className="obj-blink" cx="55.5" cy="52" r="2" fill="#2b2b3a" />
+        <circle cx="40.5" cy="57" r="2.4" fill="#ff9fb6" opacity=".7" />
+        <circle cx="59.5" cy="57" r="2.4" fill="#ff9fb6" opacity=".7" />
+        <path d="M46 56.5 q4 4 8 0" fill="none" stroke="#2b2b3a" strokeWidth="1.5" strokeLinecap="round" />
+        <circle cx="40" cy="71" r="3" fill="#e0526a" />
+        <circle cx="62" cy="70" r="3" fill="#ffd34d" />
+        <circle cx="34" cy="81" r="3" fill="#ffd34d" />
+        <circle cx="52" cy="79" r="3" fill="#e0526a" />
+        <circle cx="68" cy="81" r="3" fill="#e0526a" />
       </g>
     ),
   },
