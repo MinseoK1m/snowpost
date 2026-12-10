@@ -28,10 +28,8 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Type check
-        run: npx tsc --noEmit
-
-      - name: Build (standalone)
+      # 타입 검사는 next build 안에서 함께 해요 (Next 가 만드는 타입이 빌드 때 생겨서요)
+      - name: Build (standalone, 타입 검사 포함)
         env:
           DEPLOY_TARGET: server
           NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL }}
