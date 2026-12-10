@@ -8,6 +8,6 @@ export const contentType = "image/png";
 export default async function Image() {
   return renderCard({
     title: [...HOME_TITLE],
-    subtitle: ["친구들의 한마디를", "12월 25일에 열어봐요"],
+    subtitle: ["친구들의 한마디가", "소복소복 쌓여요"],
   });
 }

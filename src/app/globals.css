@@ -82,11 +82,43 @@ body {
   animation: blink-dots 1.4s infinite;
 }
 
+/* 편지가 쌓이면 늘어나는 꾸밈 */
+@keyframes twinkle {
+  0%, 100% { opacity: 0.35; transform: translateX(-50%) scale(0.85); }
+  50% { opacity: 1; transform: translateX(-50%) scale(1.1); }
+}
+
+.animate-twinkle {
+  animation: twinkle 1.8s ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+@keyframes glow {
+  0%, 100% { opacity: 0.65; transform: scale(0.96); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+
+.animate-glow {
+  animation: glow 3.4s ease-in-out infinite;
+}
+
+@keyframes aurora {
+  0%, 100% { opacity: 0.55; transform: translateX(-4%) skewX(-4deg); }
+  50% { opacity: 0.95; transform: translateX(4%) skewX(4deg); }
+}
+
+.animate-aurora {
+  animation: aurora 7s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-wobble,
   .animate-drop,
   .animate-bob,
-  .animate-spin-slow {
+  .animate-spin-slow,
+  .animate-twinkle,
+  .animate-glow,
+  .animate-aurora {
     animation: none;
   }
   .snow-dot {

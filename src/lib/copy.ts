@@ -4,7 +4,7 @@ export const SERVICE_NAME = "소복소복 눈꽃 우체국";
 
 // 첫 화면(만드는 사람이 보는 화면)
 export const HOME_TITLE = ["올해 못 한 말,", "여기 두고 가"] as const;
-export const HOME_SUB = "친구들의 한마디를 12월 25일에 열어봐요";
+export const HOME_SUB = "친구들의 한마디가 소복소복 쌓여요";
 
 // 친구가 받는 링크 화면
 export const LETTER_TITLE = "올해 못 한 말, 여기 두고 가";

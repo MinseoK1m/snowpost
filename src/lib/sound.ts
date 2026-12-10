@@ -49,17 +49,106 @@ function getCtx(): AudioContext | null {
 }
 
 // 화면을 처음 누를 때 소리를 쓸 수 있게 준비해요 (폰 브라우저 규칙)
+let unlocked = false;
 export function unlockAudio() {
+  unlocked = true;
   getCtx();
+  syncCarol();
 }
 
-function chime(c: AudioContext, t0: number, freq: number, dur: number, vol: number) {
-  if (!master) return;
+// ---- 캐롤 배경음: 징글벨(저작권 만료곡) 후렴을 오르골 소리로 합성해 반복해요 ----
+const NOTE = { C: 523.25, D: 587.33, E: 659.25, F: 698.46, G: 783.99 } as const;
+type Note = [keyof typeof NOTE | "-", number]; // [음, 박자 수]
+const JINGLE: Note[] = [
+  ["E", 1], ["E", 1], ["E", 2],
+  ["E", 1], ["E", 1], ["E", 2],
+  ["E", 1], ["G", 1], ["C", 1.5], ["D", 0.5],
+  ["E", 4],
+  ["F", 1], ["F", 1], ["F", 1.5], ["F", 0.5],
+  ["F", 1], ["E", 1], ["E", 1], ["E", 0.5], ["E", 0.5],
+  ["D", 1], ["D", 1], ["E", 1], ["D", 1],
+  ["G", 2], ["-", 2],
+  ["-", 2],
+];
+const BEAT = 0.52; // 느긋한 속도 (약 115BPM)
+
+let carolWanted = false;
+let carolTimer: number | null = null;
+let carolGain: GainNode | null = null;
+let carolIdx = 0;
+let carolNext = 0;
+
+function carolShouldPlay() {
+  return carolWanted && unlocked && isSoundOn();
+}
+
+function scheduleCarol() {
+  const c = ctx;
+  if (!c || !carolGain || c.state !== "running") return;
+  if (carolNext < c.currentTime) carolNext = c.currentTime + 0.05;
+  while (carolNext < c.currentTime + 0.9) {
+    const [n, beats] = JINGLE[carolIdx];
+    if (n !== "-") chime(c, carolNext, NOTE[n], 1.3, 0.13, carolGain);
+    carolNext += beats * BEAT;
+    carolIdx = (carolIdx + 1) % JINGLE.length;
+  }
+}
+
+function startCarol() {
+  const c = getCtx();
+  if (!c || !master || carolTimer !== null) return;
+  if (!carolGain) {
+    carolGain = c.createGain();
+    carolGain.connect(master);
+  }
+  carolGain.gain.cancelScheduledValues(c.currentTime);
+  carolGain.gain.setValueAtTime(0.0001, c.currentTime);
+  carolGain.gain.linearRampToValueAtTime(0.8, c.currentTime + 1.5); // 천천히 들어와요
+  carolNext = c.currentTime + 0.3;
+  scheduleCarol();
+  carolTimer = window.setInterval(scheduleCarol, 250);
+}
+
+function stopCarol() {
+  if (carolTimer !== null) {
+    window.clearInterval(carolTimer);
+    carolTimer = null;
+  }
+  if (ctx && carolGain) {
+    carolGain.gain.cancelScheduledValues(ctx.currentTime);
+    carolGain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.2); // 부드럽게 줄어들어요
+  }
+}
+
+function syncCarol() {
+  if (carolShouldPlay()) startCarol();
+  else stopCarol();
+}
+
+// 편지가 10통 이상인 스노우볼이 화면에 있을 때 켜요
+export function setCarolWanted(on: boolean) {
+  carolWanted = on;
+  syncCarol();
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("snowpost-sound", syncCarol);
+}
+
+function chime(
+  c: AudioContext,
+  t0: number,
+  freq: number,
+  dur: number,
+  vol: number,
+  dest: AudioNode | null = master,
+) {
+  if (!dest) return;
   const g = c.createGain();
   g.gain.setValueAtTime(0.0001, t0);
   g.gain.linearRampToValueAtTime(vol, t0 + 0.006);
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-  g.connect(master);
+  g.connect(dest);
   // 기본음 + 유리 같은 배음
   for (const [mult, rel] of [[1, 1], [2.76, 0.3], [5.4, 0.1]] as const) {
     const o = c.createOscillator();

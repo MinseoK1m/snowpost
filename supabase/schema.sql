@@ -57,27 +57,27 @@ create policy "snowglobes_owner_delete" on public.snowglobes
   for delete to authenticated using (owner_id = (select auth.uid()));
 
 -- 6) 편지 정책
--- 누구나(로그인 없이) 배달일 전까지 편지를 부칠 수 있어요.
+-- 누구나(로그인 없이) 존재하는 스노우볼에 편지를 부칠 수 있어요.
 drop policy if exists "letters_anyone_insert" on public.letters;
 create policy "letters_anyone_insert" on public.letters
   for insert to anon, authenticated
   with check (
     exists (
       select 1 from public.snowglobes g
-      where g.id = globe_id and now() < g.deliver_at
+      where g.id = globe_id
     )
   );
 
--- 읽기는 주인만, 그리고 배달일이 지난 뒤에만.
+-- 읽기는 그 스노우볼의 주인만, 언제든지.
 drop policy if exists "letters_owner_read_after_delivery" on public.letters;
-create policy "letters_owner_read_after_delivery" on public.letters
+drop policy if exists "letters_owner_read" on public.letters;
+create policy "letters_owner_read" on public.letters
   for select to authenticated
   using (
     exists (
       select 1 from public.snowglobes g
       where g.id = globe_id
         and g.owner_id = (select auth.uid())
-        and now() >= g.deliver_at
     )
   );
 

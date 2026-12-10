@@ -170,7 +170,7 @@ export async function renderCard({
               borderRadius: 40,
             }}
           >
-            12월 25일에 배달돼요
+            한마디 남기러 가기
           </div>
         </div>
       </div>

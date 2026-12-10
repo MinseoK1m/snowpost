@@ -9,7 +9,7 @@ on conflict (id) do update
       file_size_limit = 1048576,
       allowed_mime_types = array['image/jpeg'];
 
--- 2) 누구나(로그인 없이) 배달일 전까지, 존재하는 스노우볼 폴더(<globe_id>/...)에만 올릴 수 있어요.
+-- 2) 누구나(로그인 없이) 존재하는 스노우볼 폴더(<globe_id>/...)에만 올릴 수 있어요.
 drop policy if exists "photos_anyone_upload" on storage.objects;
 create policy "photos_anyone_upload" on storage.objects
   for insert to anon, authenticated
@@ -18,13 +18,13 @@ create policy "photos_anyone_upload" on storage.objects
     and exists (
       select 1 from public.snowglobes g
       where g.id::text = (storage.foldername(name))[1]
-        and now() < g.deliver_at
     )
   );
 
--- 3) 읽기는 해당 스노우볼 주인만, 배달일이 지난 뒤에만.
+-- 3) 읽기는 해당 스노우볼 주인만, 언제든지.
 drop policy if exists "photos_owner_read_after_delivery" on storage.objects;
-create policy "photos_owner_read_after_delivery" on storage.objects
+drop policy if exists "photos_owner_read" on storage.objects;
+create policy "photos_owner_read" on storage.objects
   for select to authenticated
   using (
     bucket_id = 'letter-photos'
@@ -32,7 +32,6 @@ create policy "photos_owner_read_after_delivery" on storage.objects
       select 1 from public.snowglobes g
       where g.id::text = (storage.foldername(name))[1]
         and g.owner_id = (select auth.uid())
-        and now() >= g.deliver_at
     )
   );
 

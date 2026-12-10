@@ -13,12 +13,10 @@ const MAX = 500;
 export default function LetterForm({
   globeId,
   ownerName,
-  when,
   accent,
 }: {
   globeId: string;
   ownerName: string;
-  when: string;
   accent: string;
 }) {
   const router = useRouter();
@@ -87,7 +85,7 @@ export default function LetterForm({
       <section className="mt-10 w-full rounded-3xl bg-white/90 p-6 text-center text-[#222] shadow-sm">
         <p className="font-display text-2xl">편지를 부쳤어요</p>
         <p className="mt-2 text-sm text-[#555]">
-          {ownerName}에게 {when}에 소복소복 도착할 거예요.
+          {ownerName}에게 소복소복 도착했어요.
         </p>
         <button
           type="button"
@@ -106,9 +104,9 @@ export default function LetterForm({
       <h2 className="font-display text-center text-2xl">{LETTER_TITLE}</h2>
       <p className="mt-2 text-center text-sm opacity-75">
         {ownerName}
-        {ga(ownerName)} {when}에 열어볼 거예요.
+        {ga(ownerName)} 읽고 힘이 날 거예요.
         <br />
-        그때까지는 {ownerName}도 읽을 수 없어요.
+        보내는 사람을 비워두면 익명으로 전해져요.
       </p>
 
       <input

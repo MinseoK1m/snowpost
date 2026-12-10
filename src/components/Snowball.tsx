@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ObjectArt, type ObjectDef } from "@/lib/objects";
 import { CharmArt, CHARM_COUNT } from "@/lib/charms";
-import { playLand, playShake, unlockAudio } from "@/lib/sound";
+import { playLand, playShake, setCarolWanted, unlockAudio } from "@/lib/sound";
+import { Garlands, Halo, Sky, Trees, decorTier } from "@/components/SnowDecor";
 
 type Flake = {
   x: number;
@@ -32,6 +33,7 @@ const SIZE = 680; // 캔버스 내부 해상도 (화면 크기는 CSS로 맞춰�
 const FAR_FLAKES = 90;
 const NEAR_FLAKES = 32;
 const MAX_SHOWN = 30;
+const CAROL_FROM = 10; // 이 통수부터 캐롤과 꾸밈이 시작돼요
 const CHARM_W = 11; // 친구 한 명의 너비(%)
 
 function makeFlake(near: boolean, spread = true): Flake {
@@ -91,10 +93,12 @@ export default function Snowball({
   def,
   ownerName,
   letterCount = 0,
+  music = true,
 }: {
   def: ObjectDef;
   ownerName: string;
   letterCount?: number;
+  music?: boolean; // 편지가 10통 이상이면 캐롤을 틀어요
 }) {
   const { palette } = def;
   const shown = Math.max(0, Math.min(Math.floor(letterCount), MAX_SHOWN));
@@ -112,6 +116,13 @@ export default function Snowball({
   const shownRef = useRef(shown);
   const moundRef = useRef(moundH);
   const [wobble, setWobble] = useState(false);
+
+  const tier = decorTier(letterCount);
+  const wantsCarol = music && letterCount >= CAROL_FROM;
+  useEffect(() => {
+    setCarolWanted(wantsCarol);
+    return () => setCarolWanted(false);
+  }, [wantsCarol]);
 
   useEffect(() => {
     snowColorRef.current = palette.snow;
@@ -322,6 +333,7 @@ export default function Snowball({
           height={SIZE}
           className="absolute inset-0 h-full w-full"
         />
+        <Sky tier={tier} />
         {/* 먼 눈언덕 */}
         <svg
           viewBox="-60 0 220 200"
@@ -335,6 +347,8 @@ export default function Snowball({
             className="transition-[fill] duration-700"
           />
         </svg>
+        <Halo tier={tier} bottom={objBottom} />
+        <Trees tier={tier} surface={(x) => surfaceH(x, moundH)} />
         <ObjectArt
           def={def}
           className="absolute left-1/2 w-[44%] -translate-x-1/2 drop-shadow-sm transition-[bottom] duration-700"
@@ -375,6 +389,7 @@ export default function Snowball({
             </div>
           );
         })}
+        <Garlands tier={tier} />
         <canvas
           ref={frontCanvasRef}
           width={SIZE}
@@ -394,8 +409,8 @@ export default function Snowball({
         </p>
         <p className="mt-0.5 text-xs text-white/75">
           {letterCount > 0
-            ? `편지 ${letterCount}통이 쌓였어요 · 12월 25일 배달`
-            : "12월 25일에 배달돼요"}
+            ? `편지 ${letterCount}통이 쌓였어요`
+            : "첫 편지를 기다리고 있어요"}
         </p>
       </div>
 

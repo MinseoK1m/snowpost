@@ -13,7 +13,7 @@ import { HOME_SUB, HOME_TITLE, SERVICE_NAME } from "@/lib/copy";
 const STEPS = [
   { n: "1", title: "스노우볼 만들기", body: "가운데 둘 오브제를 고르면 스노우볼 색이 바뀌어요." },
   { n: "2", title: "링크 보내기", body: "친구들은 로그인 없이 편지를 부칠 수 있어요." },
-  { n: "3", title: "12월 25일 배달", body: "그날 소복이 쌓인 편지를 한꺼번에 열어봐요." },
+  { n: "3", title: "편지 모아보기", body: "쌓인 편지는 언제든 열어볼 수 있고, 10통이 넘으면 캐롤이 흘러요." },
 ];
 
 export default function HomeClient({
@@ -70,7 +70,7 @@ export default function HomeClient({
         <p className="mt-3 text-center text-base opacity-80">{HOME_SUB}</p>
 
         <div className="mt-8 w-full">
-          <Snowball def={selected} ownerName="소복이" letterCount={12} />
+          <Snowball def={selected} ownerName="소복이" letterCount={12} music={false} />
         </div>
         <p className="mt-3 text-sm opacity-60">스노우볼을 눌러서 흔들어보세요</p>
 
