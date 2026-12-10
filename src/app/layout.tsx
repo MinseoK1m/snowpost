@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Gowun_Dodum, Jua } from "next/font/google";
 import "./globals.css";
+import SoundToggle from "@/components/SoundToggle";
 
 const jua = Jua({
   variable: "--font-jua",
@@ -35,7 +36,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko" className={`${jua.variable} ${dodum.variable} h-full antialiased`}>
-      <body className="min-h-full font-sans">{children}</body>
+      <body className="min-h-full font-sans">
+        {children}
+        <SoundToggle />
+      </body>
     </html>
   );
 }

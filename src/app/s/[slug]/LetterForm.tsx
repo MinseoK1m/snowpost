@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { compressPhoto } from "@/lib/compress";
 import { SnowSpinner } from "@/components/SnowLoader";
+import { playSend } from "@/lib/sound";
 
 const MAX = 500;
 
@@ -73,6 +74,7 @@ export default function LetterForm({
       setError("편지를 부치지 못했어요. 잠시 뒤에 다시 해주세요.");
       return;
     }
+    playSend();
     setSent(true);
     setBody("");
     setPhoto(null);

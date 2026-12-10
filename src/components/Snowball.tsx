@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ObjectArt, type ObjectDef } from "@/lib/objects";
 import { CharmArt, CHARM_COUNT } from "@/lib/charms";
+import { playLand, playShake, unlockAudio } from "@/lib/sound";
 
 type Flake = {
   x: number;
@@ -122,6 +123,7 @@ export default function Snowball({
     const now = performance.now();
     if (now - lastShakeRef.current < 350) return;
     lastShakeRef.current = now;
+    playShake(power);
     // 눈이 한꺼번에 솟구쳤다가 소용돌이치며 천천히 가라앉아요
     turbRef.current = Math.min(1.6, 1 * power);
     for (const f of flakesRef.current) {
@@ -250,6 +252,7 @@ export default function Snowball({
           // 바닥(눈)에 닿으면 살짝 튀고 앉아요
           if (s.y <= tgt.y) {
             s.y = tgt.y;
+            if (s.vy < -0.1) playLand();
             s.vy = s.vy < -0.1 ? -s.vy * 0.3 : 0;
             s.vx *= 0.6;
           }
@@ -285,6 +288,7 @@ export default function Snowball({
   }, [shake]);
 
   const askMotionPermission = async () => {
+    unlockAudio();
     const DME = DeviceMotionEvent as unknown as {
       requestPermission?: () => Promise<"granted" | "denied">;
     };

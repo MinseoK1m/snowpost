@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { playOpen } from "@/lib/sound";
 
 export type WallLetter = {
   id: string;
@@ -107,7 +108,15 @@ export default function PolaroidWall({ letters }: { letters: WallLetter[] }) {
           ))}
           <div className="relative grid grid-cols-2 gap-5 px-3 pt-4">
             {row.map((l, ci) => (
-              <Card key={l.id} letter={l} index={ri * 2 + ci} onOpen={() => setOpenId(l.id)} />
+              <Card
+                key={l.id}
+                letter={l}
+                index={ri * 2 + ci}
+                onOpen={() => {
+                  playOpen();
+                  setOpenId(l.id);
+                }}
+              />
             ))}
           </div>
         </div>
