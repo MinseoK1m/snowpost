@@ -1,104 +1,99 @@
 import type { ReactNode } from "react";
 
-const INK = "#4a3030";
-
-function Face({ cx, cy, gap = 4.2 }: { cx: number; cy: number; gap?: number }) {
-  return (
-    <>
-      <circle cx={cx - gap} cy={cy} r="1.5" fill={INK} />
-      <circle cx={cx + gap} cy={cy} r="1.5" fill={INK} />
-      <circle cx={cx - gap - 2.2} cy={cy + 3} r="2" fill="#ff8fa8" opacity="0.55" />
-      <circle cx={cx + gap + 2.2} cy={cy + 3} r="2" fill="#ff8fa8" opacity="0.55" />
-      <path
-        d={`M${cx - 1.6} ${cy + 2.6} q1.6 1.8 3.2 0`}
-        fill="none"
-        stroke={INK}
-        strokeWidth="1.1"
-        strokeLinecap="round"
-      />
-    </>
-  );
-}
+// 톤다운된 감성 팔레트 (먼지 낀 장미, 세이지, 크림, 샴페인 골드, 버건디)
+const GOLD = "#d9b46c";
+const GOLD_L = "#f3e2b3";
 
 const CHARMS: ReactNode[] = [
-  // 선물상자
+  // 유리 오너먼트 (더스티 로즈)
   <>
-    <rect x="7" y="18" width="26" height="18" rx="3" fill="#e0526a" />
-    <rect x="5" y="13" width="30" height="7" rx="2" fill="#ee6f84" />
-    <rect x="18" y="13" width="4" height="23" fill="#ffe9a8" />
-    <ellipse cx="14.5" cy="10" rx="5" ry="3.4" fill="#ffe9a8" />
-    <ellipse cx="25.5" cy="10" rx="5" ry="3.4" fill="#ffe9a8" />
-    <circle cx="20" cy="11" r="2.4" fill="#f5c542" />
-    <Face cx={20} cy={27} gap={7} />
+    <defs>
+      <radialGradient id="ch-orn" cx="35%" cy="30%" r="80%">
+        <stop offset="0" stopColor="#f6d6d6" />
+        <stop offset="0.55" stopColor="#dca3a6" />
+        <stop offset="1" stopColor="#b9727c" />
+      </radialGradient>
+    </defs>
+    <path d="M20 3 v4" stroke={GOLD} strokeWidth="1.2" strokeLinecap="round" />
+    <rect x="16.5" y="6.5" width="7" height="4.5" rx="1.4" fill={GOLD} />
+    <circle cx="20" cy="24" r="13" fill="url(#ch-orn)" />
+    <path d="M9.5 24.5 C14 29 26 29 30.5 24.5" fill="none" stroke="#fff" strokeOpacity="0.55" strokeWidth="1.1" strokeLinecap="round" />
+    <ellipse cx="14.6" cy="17.5" rx="3.2" ry="5" fill="#fff" opacity="0.5" transform="rotate(25 14.6 17.5)" />
   </>,
-  // 별
+  // 리본 선물 (크림 + 세이지 리본)
   <>
-    <polygon
-      points="20,3 25.2,14.8 38,16 28.4,24.6 31.2,37 20,30.5 8.8,37 11.6,24.6 2,16 14.8,14.8"
-      fill="#ffd34d"
-      stroke="#f0b429"
-      strokeWidth="1.2"
-      strokeLinejoin="round"
-    />
-    <Face cx={20} cy={21} />
+    <defs>
+      <linearGradient id="ch-gift" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#fbf3e4" />
+        <stop offset="1" stopColor="#e8d6b8" />
+      </linearGradient>
+    </defs>
+    <rect x="6" y="17" width="28" height="19" rx="2.5" fill="url(#ch-gift)" />
+    <rect x="4.5" y="13" width="31" height="6.5" rx="2" fill="#f4e8d2" />
+    <rect x="18" y="13" width="4" height="23" fill="#9db39a" />
+    <path d="M20 13 C14 4 8 8 12 12 C14 14 18 13.5 20 13 Z" fill="#a9bea5" />
+    <path d="M20 13 C26 4 32 8 28 12 C26 14 22 13.5 20 13 Z" fill="#8fa88b" />
+    <circle cx="20" cy="13" r="2.2" fill="#7f9a7c" />
   </>,
-  // 하트
+  // 캔디케인
   <>
     <path
-      d="M20 35 C6 26 3 16 9 11 C13 8 18 10 20 14 C22 10 27 8 31 11 C37 16 34 26 20 35 Z"
-      fill="#ff7a9c"
-      stroke="#e85a82"
-      strokeWidth="1.2"
+      d="M12 36 V15 C12 7 17 4 22 4 C28 4 31 8 31 13"
+      fill="none"
+      stroke="#f8f2ea"
+      strokeWidth="6"
+      strokeLinecap="round"
     />
-    <Face cx={20} cy={19} />
-  </>,
-  // 방울
-  <>
-    <circle cx="20" cy="5" r="2.2" fill="#e0a82a" />
     <path
-      d="M20 6 C12 6 9 13 9 20 L9 27 L6 31 L34 31 L31 27 L31 20 C31 13 28 6 20 6 Z"
-      fill="#ffcf4a"
-      stroke="#e0a82a"
-      strokeWidth="1.2"
-      strokeLinejoin="round"
+      d="M12 36 V15 C12 7 17 4 22 4 C28 4 31 8 31 13"
+      fill="none"
+      stroke="#b8566a"
+      strokeWidth="6"
+      strokeLinecap="round"
+      strokeDasharray="3.6 4.6"
     />
-    <circle cx="20" cy="34" r="3" fill="#e0a82a" />
-    <Face cx={20} cy={20} />
+    <path d="M10 14 C10 8 14 5.5 17 5" fill="none" stroke="#fff" strokeOpacity="0.5" strokeWidth="1" strokeLinecap="round" />
   </>,
-  // 진저브레드맨
+  // 솔가지
   <>
-    <rect x="4" y="17" width="12" height="6" rx="3" fill="#c98a52" />
-    <rect x="24" y="17" width="12" height="6" rx="3" fill="#c98a52" />
-    <rect x="12" y="29" width="7" height="9" rx="3.2" fill="#c98a52" />
-    <rect x="21" y="29" width="7" height="9" rx="3.2" fill="#c98a52" />
-    <rect x="12" y="15" width="16" height="17" rx="6" fill="#d9a066" />
-    <circle cx="20" cy="10" r="8" fill="#d9a066" />
-    <circle cx="20" cy="23" r="1.6" fill="#fff" />
-    <circle cx="20" cy="28" r="1.6" fill="#fff" />
-    <Face cx={20} cy={9} gap={3.6} />
+    <path d="M20 4 V37" stroke="#7a6a52" strokeWidth="1.4" strokeLinecap="round" />
+    <path d="M20 8 L9 14 M20 8 L31 14 M20 14 L7 22 M20 14 L33 22 M20 21 L9 30 M20 21 L31 30" stroke="#6f8f6a" strokeWidth="2.6" strokeLinecap="round" />
+    <path d="M20 8 L12 12 M20 8 L28 12 M20 14 L11 19 M20 14 L29 19 M20 21 L12 27 M20 21 L28 27" stroke="#9db89a" strokeWidth="1.4" strokeLinecap="round" />
+    <circle cx="11" cy="31" r="1.7" fill="#b8566a" />
+    <circle cx="29" cy="31" r="1.7" fill="#b8566a" />
+    <circle cx="20" cy="31.5" r="1.7" fill="#b8566a" />
   </>,
-  // 벙어리장갑
+  // 반짝이 별 (샴페인 골드)
   <>
-    <path d="M12 36 L12 18 C12 10 16 5 21 5 C26 5 29 10 29 17 L29 36 Z" fill="#6fb1ff" stroke="#4a8fe0" strokeWidth="1.2" />
-    <ellipse cx="10" cy="22" rx="4.5" ry="6" fill="#6fb1ff" stroke="#4a8fe0" strokeWidth="1.2" />
-    <rect x="11" y="30" width="19" height="7" rx="2.5" fill="#fff" stroke="#d6e4f5" strokeWidth="1.2" />
-    <Face cx={20.5} cy={17} />
+    <defs>
+      <radialGradient id="ch-star" cx="50%" cy="50%" r="60%">
+        <stop offset="0" stopColor="#fff6d6" />
+        <stop offset="1" stopColor={GOLD} />
+      </radialGradient>
+    </defs>
+    <path d="M20 3 C21.4 14 26 18.6 37 20 C26 21.4 21.4 26 20 37 C18.6 26 14 21.4 3 20 C14 18.6 18.6 14 20 3 Z" fill="url(#ch-star)" />
+    <path d="M32 5 C32.4 8 33.6 9.2 36.6 9.6 C33.6 10 32.4 11.2 32 14.2 C31.6 11.2 30.4 10 27.4 9.6 C30.4 9.2 31.6 8 32 5 Z" fill={GOLD_L} />
   </>,
-  // 펭귄
+  // 눈꽃
   <>
-    <ellipse cx="7" cy="24" rx="3.6" ry="8" fill="#3b4a6b" transform="rotate(-14 7 24)" />
-    <ellipse cx="33" cy="24" rx="3.6" ry="8" fill="#3b4a6b" transform="rotate(14 33 24)" />
-    <ellipse cx="20" cy="22" rx="13" ry="16" fill="#3b4a6b" />
-    <ellipse cx="20" cy="26" rx="8.5" ry="11" fill="#fff" />
-    <polygon points="17,19 23,19 20,23" fill="#ff9f43" />
-    <ellipse cx="14" cy="37.5" rx="5" ry="2.4" fill="#ff9f43" />
-    <ellipse cx="26" cy="37.5" rx="5" ry="2.4" fill="#ff9f43" />
-    <circle cx="14.5" cy="15" r="2.2" fill="#fff" />
-    <circle cx="25.5" cy="15" r="2.2" fill="#fff" />
-    <circle cx="14.8" cy="15.2" r="1.1" fill={INK} />
-    <circle cx="25.2" cy="15.2" r="1.1" fill={INK} />
-    <circle cx="10.5" cy="19.5" r="2" fill="#ff8fa8" opacity="0.6" />
-    <circle cx="29.5" cy="19.5" r="2" fill="#ff8fa8" opacity="0.6" />
+    <g stroke="#9fbbd8" strokeWidth="1.8" strokeLinecap="round" fill="none">
+      <path d="M20 4 V36 M6.1 12 L33.9 28 M6.1 28 L33.9 12" />
+      <path d="M16.5 7 L20 10.5 L23.5 7 M16.5 33 L20 29.5 L23.5 33" />
+      <path d="M8 17.6 L12.8 16.6 L11.4 12 M32 22.4 L27.2 23.4 L28.6 28" />
+      <path d="M8 22.4 L12.8 23.4 L11.4 28 M32 17.6 L27.2 16.6 L28.6 12" />
+    </g>
+    <circle cx="20" cy="20" r="2.4" fill="#fff" stroke="#9fbbd8" strokeWidth="1.2" />
+  </>,
+  // 미니 리스
+  <>
+    <circle cx="20" cy="20" r="12.5" fill="none" stroke="#6f8f6a" strokeWidth="7" />
+    <circle cx="20" cy="20" r="12.5" fill="none" stroke="#9db89a" strokeWidth="3" strokeDasharray="2.2 3" />
+    <circle cx="11.5" cy="26.5" r="1.9" fill="#b8566a" />
+    <circle cx="14.5" cy="29" r="1.9" fill="#b8566a" />
+    <circle cx="28" cy="12" r="1.5" fill="#f3e2b3" />
+    <path d="M20 31 C16 33 15 38 18 38 C19.5 38 20 35 20 31 Z" fill="#b8566a" />
+    <path d="M20 31 C24 33 25 38 22 38 C20.5 38 20 35 20 31 Z" fill="#cf7587" />
+    <circle cx="20" cy="31" r="1.8" fill="#a24a5e" />
   </>,
 ];
 
