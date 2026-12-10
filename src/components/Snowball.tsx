@@ -11,6 +11,9 @@ type Flake = {
   vx: number;
   vy: number;
   phase: number;
+  freq: number; // 좌우로 살랑이는 속도
+  amp: number; // 좌우로 살랑이는 폭
+  near: boolean; // 가까이 있는 큰 눈송이(앞쪽)인지
 };
 
 // 친구 하나의 상태 (단위: 스노우볼 크기의 %, y는 아래에서부터)
@@ -25,19 +28,23 @@ type Charm = {
 };
 
 const SIZE = 680; // 캔버스 내부 해상도 (화면 크기는 CSS로 맞춰요)
-const FLAKES = 110;
+const FAR_FLAKES = 90;
+const NEAR_FLAKES = 32;
 const MAX_SHOWN = 30;
 const CHARM_W = 11; // 친구 한 명의 너비(%)
 
-function makeFlake(spread = true): Flake {
-  const r = 2 + Math.random() * 4.5;
+function makeFlake(near: boolean, spread = true): Flake {
+  const r = near ? 3.5 + Math.random() * 3.5 : 1.2 + Math.random() * 2.4;
   return {
     x: Math.random() * SIZE,
-    y: spread ? Math.random() * SIZE : -10,
+    y: spread ? Math.random() * SIZE : -12 - Math.random() * 60,
     r,
     vx: 0,
     vy: 0,
     phase: Math.random() * Math.PI * 2,
+    freq: 0.9 + Math.random() * 1.6,
+    amp: near ? 0.5 + Math.random() * 0.5 : 0.2 + Math.random() * 0.35,
+    near,
   };
 }
 
@@ -47,12 +54,30 @@ function rnd(n: number) {
 }
 
 // 눈 위에 앉아 있을 자리 (i번째 친구)
+// 눈 표면 높이(%): 가운데가 봉긋하고 곳곳이 울퉁불퉁해요
+function surfaceH(x: number, m: number) {
+  return (
+    m -
+    0.003 * (x - 50) ** 2 +
+    2.2 * Math.sin(x * 0.14 + 1) +
+    1.5 * Math.sin(x * 0.33 + 2) +
+    1
+  );
+}
+
+function groundPath(m: number, scale: number, wave: number) {
+  let d = "M-60 200";
+  for (let x = -60; x <= 160; x += 2) {
+    const h = surfaceH(x, m) * scale + wave * Math.sin(x * 0.21 + 4);
+    d += ` L${x} ${(100 - h).toFixed(1)}`;
+  }
+  return d + " L160 200 Z";
+}
+
 function restPos(i: number, moundH: number) {
-  const y = Math.round((2 + rnd(i * 3 + 2) * (moundH - 9)) * 10) / 10;
-  const cy = y + CHARM_W / 2;
-  const halfWidth = Math.sqrt(Math.max(0, 2500 - (50 - cy) ** 2));
-  const x =
-    Math.round((50 + (rnd(i * 3 + 1) * 2 - 1) * Math.max(6, halfWidth - 10)) * 10) / 10;
+  const x = Math.round((50 + (rnd(i * 3 + 1) * 2 - 1) * 33) * 10) / 10;
+  const surf = surfaceH(x, moundH);
+  const y = Math.round((1 + rnd(i * 3 + 2) * Math.max(2, surf - 9)) * 10) / 10;
   const rot = Math.round((rnd(i * 3 + 3) - 0.5) * 44);
   return { x, y, rot };
 }
@@ -72,6 +97,11 @@ export default function Snowball({
   const objBottom = Math.round((8 + shown * 0.15) * 10) / 10;
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const frontCanvasRef = useRef<HTMLCanvasElement>(null);
+  const turbRef = useRef(0);
+  const sceneRef = useRef<HTMLDivElement>(null);
+  const tiltTarget = useRef(0);
+  const tiltNow = useRef(0);
   const flakesRef = useRef<Flake[]>([]);
   const snowColorRef = useRef(palette.snow);
   const lastShakeRef = useRef(0);
@@ -91,9 +121,11 @@ export default function Snowball({
     const now = performance.now();
     if (now - lastShakeRef.current < 350) return;
     lastShakeRef.current = now;
+    // 눈이 한꺼번에 솟구쳤다가 소용돌이치며 천천히 가라앉아요
+    turbRef.current = Math.min(1.6, 1 * power);
     for (const f of flakesRef.current) {
-      f.vx += (Math.random() - 0.5) * 9 * power;
-      f.vy -= (2 + Math.random() * 9) * power;
+      f.vx += (Math.random() - 0.5) * 6 * power;
+      f.vy -= (1.5 + Math.random() * 6) * power * (f.near ? 1.2 : 0.8);
     }
     // 친구들이 둥실 떠올라요
     for (const c of charmStates.current) {
@@ -107,12 +139,17 @@ export default function Snowball({
 
   // 눈송이와 친구들 애니메이션
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    const back = canvasRef.current;
+    const front = frontCanvasRef.current;
+    if (!back || !front) return;
+    const bctx = back.getContext("2d");
+    const fctx = front.getContext("2d");
+    if (!bctx || !fctx) return;
 
-    flakesRef.current = Array.from({ length: FLAKES }, () => makeFlake());
+    flakesRef.current = [
+      ...Array.from({ length: FAR_FLAKES }, () => makeFlake(false)),
+      ...Array.from({ length: NEAR_FLAKES }, () => makeFlake(true)),
+    ];
     let raf = 0;
     let t = 0;
     let last = performance.now();
@@ -122,25 +159,51 @@ export default function Snowball({
       last = now;
       t += 0.016 * dt;
 
-      ctx.clearRect(0, 0, SIZE, SIZE);
-      ctx.fillStyle = snowColorRef.current;
+      // 폰을 기울이면 눈바닥이 항상 수평을 유지해요
+      tiltNow.current += (tiltTarget.current - tiltNow.current) * 0.08 * dt;
+      if (sceneRef.current) {
+        sceneRef.current.style.transform = `rotate(${tiltNow.current.toFixed(2)}deg)`;
+      }
+
+      // 흔든 뒤 한동안 이어지는 소용돌이(점점 잦아들어요)
+      const turb = turbRef.current;
+      turbRef.current = turb > 0.01 ? turb * Math.pow(0.992, dt) : 0;
+      const wind = Math.sin(t * 0.25) * 0.28 + Math.sin(t * 0.7) * 0.1;
+
+      bctx.clearRect(0, 0, SIZE, SIZE);
+      fctx.clearRect(0, 0, SIZE, SIZE);
+      const color = snowColorRef.current;
+      bctx.fillStyle = color;
+      fctx.fillStyle = color;
+
       for (const f of flakesRef.current) {
-        const fall = 0.45 + f.r * 0.12;
-        f.vy += (fall - f.vy) * 0.025 * dt;
-        f.vx += (0 - f.vx) * 0.03 * dt;
-        f.x += (f.vx + Math.sin(t * 1.4 + f.phase) * 0.35) * dt;
-        f.y += f.vy * dt;
-        if (f.y > SIZE * 0.9) {
-          Object.assign(f, makeFlake(false));
+        const fall = f.near ? 0.85 + f.r * 0.08 : 0.3 + f.r * 0.12;
+        f.vy += (fall - f.vy) * 0.012 * dt;
+        f.vx += ((f.near ? wind * 1.5 : wind) - f.vx) * 0.015 * dt;
+
+        if (turb > 0.02) {
+          const dx = f.x - SIZE / 2;
+          const dy = f.y - SIZE / 2;
+          const d = Math.hypot(dx, dy) + 1;
+          f.vx += (-dy / d) * turb * 0.32 * dt;
+          f.vy += (dx / d) * turb * 0.32 * dt - turb * 0.07 * dt;
         }
-        if (f.x < -10) f.x = SIZE + 10;
-        if (f.x > SIZE + 10) f.x = -10;
-        ctx.globalAlpha = 0.55 + f.r / 12;
+
+        f.x += (f.vx + Math.sin(t * f.freq + f.phase) * f.amp * (1 + turb * 3)) * dt;
+        f.y += f.vy * dt;
+
+        if (f.y > SIZE * 0.93) Object.assign(f, makeFlake(f.near, false));
+        if (f.x < -12) f.x = SIZE + 12;
+        if (f.x > SIZE + 12) f.x = -12;
+
+        const ctx = f.near ? fctx : bctx;
+        ctx.globalAlpha = f.near ? 0.88 : 0.4 + f.r / 9;
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
         ctx.fill();
       }
-      ctx.globalAlpha = 1;
+      bctx.globalAlpha = 1;
+      fctx.globalAlpha = 1;
 
       // 친구들: 흔들면 날아올랐다가 천천히 내려앉아요
       const n = shownRef.current;
@@ -218,7 +281,16 @@ export default function Snowball({
       const a = e.accelerationIncludingGravity;
       if (!a) return;
       const g = Math.hypot(a.x ?? 0, a.y ?? 0, a.z ?? 0);
-      if (g > 24) shake(Math.min(1.8, g / 24));
+      if (g > 24) {
+        shake(Math.min(1.8, g / 24));
+        return;
+      }
+      // 거의 정지 상태일 때만 중력 방향으로 기울기를 읽어요 (폰을 눕힌 경우는 제외)
+      if (g > 7 && g < 13 && Math.abs(a.z ?? 0) < 7) {
+        const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+        const ang = (Math.atan2(a.x ?? 0, a.y ?? 1) * 180) / Math.PI;
+        tiltTarget.current = Math.max(-40, Math.min(40, ios ? -ang : ang));
+      }
     };
     window.addEventListener("devicemotion", onMotion);
     return () => window.removeEventListener("devicemotion", onMotion);
@@ -251,16 +323,44 @@ export default function Snowball({
           background: `linear-gradient(180deg, ${palette.sky1}, ${palette.sky2})`,
         }}
       >
+        <div ref={sceneRef} className="absolute inset-0 will-change-transform">
         <canvas
           ref={canvasRef}
           width={SIZE}
           height={SIZE}
           className="absolute inset-0 h-full w-full"
         />
-        <div
-          className="absolute -bottom-[6%] left-[-10%] w-[120%] rounded-[50%] transition-[background,height] duration-700"
-          style={{ background: palette.snow, height: `${moundH}%` }}
+        {/* 먼 눈언덕 */}
+        <svg
+          viewBox="-60 0 220 200"
+          preserveAspectRatio="none"
+          className="absolute left-[-60%] top-0 h-[200%] w-[220%]"
+          aria-hidden="true"
+        >
+          <path
+            d={groundPath(moundH, 1, 0)}
+            style={{ fill: `color-mix(in srgb, ${palette.snow} 82%, ${palette.sky2})` }}
+            className="transition-[fill] duration-700"
+          />
+        </svg>
+        <ObjectArt
+          def={def}
+          className="absolute left-1/2 w-[44%] -translate-x-1/2 drop-shadow-sm transition-[bottom] duration-700"
+          style={{ bottom: `${objBottom}%` }}
         />
+        {/* 앞쪽 눈언덕: 오브제의 발이 눈에 살짝 묻혀요 */}
+        <svg
+          viewBox="-60 0 220 200"
+          preserveAspectRatio="none"
+          className="absolute left-[-60%] top-0 h-[200%] w-[220%]"
+          aria-hidden="true"
+        >
+          <path
+            d={groundPath(moundH * 0.45, 0.62, 1.4)}
+            style={{ fill: palette.snow }}
+            className="transition-[fill] duration-700"
+          />
+        </svg>
         {Array.from({ length: shown }, (_, i) => {
           const r = restPos(i, moundH);
           return (
@@ -283,11 +383,13 @@ export default function Snowball({
             </div>
           );
         })}
-        <ObjectArt
-          def={def}
-          className="absolute left-1/2 w-[44%] -translate-x-1/2 drop-shadow-sm transition-[bottom] duration-700"
-          style={{ bottom: `${objBottom}%` }}
+        <canvas
+          ref={frontCanvasRef}
+          width={SIZE}
+          height={SIZE}
+          className="pointer-events-none absolute inset-0 h-full w-full"
         />
+        </div>
         <div className="absolute left-[15%] top-[9%] h-[11%] w-[20%] -rotate-[35deg] rounded-full bg-white/55 blur-[3px]" />
       </button>
 
