@@ -33,7 +33,7 @@ const SIZE = 680; // 캔버스 내부 해상도 (화면 크기는 CSS로 맞춰�
 const FAR_FLAKES = 90;
 const NEAR_FLAKES = 32;
 const MAX_SHOWN = 30;
-const CAROL_FROM = 10; // 이 통수부터 캐롤과 꾸밈이 시작돼요
+const CAROL_FROM = 10; // 이 통수에서 꾸밈이 완성되고 캐롤이 시작돼요
 const CHARM_W = 11; // 친구 한 명의 너비(%)
 
 function makeFlake(near: boolean, spread = true): Flake {

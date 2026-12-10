@@ -1,17 +1,20 @@
 import type { CSSProperties } from "react";
 
-// 편지가 쌓일수록 스노우볼이 점점 꾸며져요
+// 편지가 쌓일수록 스노우볼이 점점 꾸며져요 (10통에서 완성, 그 뒤로는 그대로)
+// 0: 전구 한 줄 + 소나무 3그루 / 1(3통~): 소나무 5그루 / 2(5통~): 별
+// 3(7통~): 따뜻한 빛 + 소나무 7그루 / 4(10통~): 오로라 + 전구 두 번째 줄
 export function decorTier(letterCount: number) {
-  if (letterCount >= 30) return 3;
-  if (letterCount >= 20) return 2;
-  if (letterCount >= 10) return 1;
+  if (letterCount >= 10) return 4;
+  if (letterCount >= 7) return 3;
+  if (letterCount >= 5) return 2;
+  if (letterCount >= 3) return 1;
   return 0;
 }
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
 const BULB_COLORS = ["#ffd98a", "#ff9fb0", "#fff2c2", "#a9e0b4", "#ffd98a", "#9fc8ff"];
 
-// 하늘 쪽: 오로라(30통~), 별(20통~)
+// 하늘 쪽: 별(5통~), 오로라(10통~)
 export function Sky({ tier }: { tier: number }) {
   if (tier < 2) return null;
   const stars = [
@@ -19,7 +22,7 @@ export function Sky({ tier }: { tier: number }) {
   ];
   return (
     <>
-      {tier >= 3 && (
+      {tier >= 4 && (
         <div
           className="animate-aurora pointer-events-none absolute inset-x-0 top-0 h-[55%]"
           style={{
@@ -51,11 +54,10 @@ export function Sky({ tier }: { tier: number }) {
   );
 }
 
-// 눈 언덕 위의 작은 소나무들 (10통~ 3그루, 20통~ 5그루, 30통~ 7그루)
+// 눈 언덕 위의 작은 소나무들 (처음 3그루, 3통~ 5그루, 7통~ 7그루)
 export function Trees({ tier, surface }: { tier: number; surface: (x: number) => number }) {
-  if (tier < 1) return null;
   const xs = [14, 28, 72, 86, 36, 64, 50];
-  const count = tier === 1 ? 3 : tier === 2 ? 5 : 7;
+  const count = tier >= 3 ? 7 : tier >= 1 ? 5 : 3;
   const order = [0, 2, 3, 1, 5, 4, 6]; // 가장자리부터 채워요
   return (
     <>
@@ -88,9 +90,9 @@ export function Trees({ tier, surface }: { tier: number; surface: (x: number) =>
   );
 }
 
-// 오브제 주변의 따뜻한 빛 (20통~)
+// 오브제 주변의 따뜻한 빛 (7통~)
 export function Halo({ tier, bottom }: { tier: number; bottom: number }) {
-  if (tier < 2) return null;
+  if (tier < 3) return null;
   return (
     <div
       className="animate-glow pointer-events-none absolute left-[18%] w-[64%] rounded-full"
@@ -155,13 +157,12 @@ function Garland({
   );
 }
 
-// 전구 줄 (10통~ 한 줄, 30통~ 두 줄)
+// 전구 줄 (처음부터 한 줄, 10통~ 두 줄)
 export function Garlands({ tier }: { tier: number }) {
-  if (tier < 1) return null;
   return (
     <>
       <Garland p0={[9, 27]} c={[50, 47]} p1={[91, 27]} seed={0} />
-      {tier >= 3 && <Garland p0={[17, 14]} c={[50, 31]} p1={[83, 14]} seed={3} />}
+      {tier >= 4 && <Garland p0={[17, 14]} c={[50, 31]} p1={[83, 14]} seed={3} />}
     </>
   );
 }

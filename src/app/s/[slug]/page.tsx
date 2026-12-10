@@ -98,8 +98,8 @@ export default async function GlobePage({ params }: Props) {
             </p>
             <p className="mt-1 text-sm opacity-75">
               {total >= 10
-                ? "스노우볼이 캐롤과 함께 점점 꾸며지고 있어요."
-                : "편지가 10통 쌓이면 캐롤이 흘러나와요."}
+                ? "스노우볼이 다 꾸며졌어요. 캐롤도 흘러요."
+                : `편지가 ${10 - total}통 더 쌓이면 스노우볼이 완성되고 캐롤이 흘러요.`}
             </p>
             <ShareBox name={globe.owner_name} accent={palette.accent} />
             <EditDesign
