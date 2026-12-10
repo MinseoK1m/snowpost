@@ -62,7 +62,7 @@ export default function Home() {
         </p>
 
         <div className="mt-8 w-full">
-          <Snowball def={selected} ownerName="소복이" />
+          <Snowball def={selected} ownerName="소복이" letterCount={12} />
         </div>
         <p className="mt-3 text-sm opacity-60">스노우볼을 눌러서 흔들어보세요</p>
 

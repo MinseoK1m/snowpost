@@ -67,7 +67,7 @@ export default async function GlobePage({ params }: Props) {
         <p className="text-sm opacity-70">소복소복 눈꽃 우체국</p>
 
         <div className="mt-6 w-full">
-          <Snowball def={def} ownerName={globe.owner_name} />
+          <Snowball def={def} ownerName={globe.owner_name} letterCount={total} />
         </div>
 
         {isOwner ? (

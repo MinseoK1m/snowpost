@@ -31,8 +31,20 @@ body {
   animation: wobble 0.7s ease-out;
 }
 
+@keyframes drop {
+  0% { transform: translateY(-260%); opacity: 0; }
+  60% { transform: translateY(8%); opacity: 1; }
+  80% { transform: translateY(-4%); }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+.animate-drop {
+  animation: drop 0.8s cubic-bezier(0.3, 0.7, 0.4, 1) backwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-wobble {
+  .animate-wobble,
+  .animate-drop {
     animation: none;
   }
 }

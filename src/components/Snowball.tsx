@@ -27,14 +27,27 @@ function makeFlake(spread = true): Flake {
   };
 }
 
+const MAX_SHOWN = 40;
+
+function rnd(n: number) {
+  const x = Math.sin(n * 127.1) * 43758.5453;
+  return x - Math.floor(x);
+}
+
 export default function Snowball({
   def,
   ownerName,
+  letterCount = 0,
 }: {
   def: ObjectDef;
   ownerName: string;
+  letterCount?: number;
 }) {
   const { palette } = def;
+  const shown = Math.max(0, Math.min(Math.floor(letterCount), MAX_SHOWN));
+  const moundH = Math.round((22 + shown * 0.25) * 10) / 10;
+  const objBottom = Math.round((8 + shown * 0.15) * 10) / 10;
+  const envColors = ["#ffffff", palette.accent, "#ffd6e0", "#ffe9a8", palette.base];
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const flakesRef = useRef<Flake[]>([]);
   const snowColorRef = useRef(palette.snow);
@@ -141,12 +154,36 @@ export default function Snowball({
           className="absolute inset-0 h-full w-full"
         />
         <div
-          className="absolute -bottom-[6%] left-[-10%] h-[22%] w-[120%] rounded-[50%] transition-colors duration-700"
-          style={{ background: palette.snow }}
+          className="absolute -bottom-[6%] left-[-10%] w-[120%] rounded-[50%] transition-[background,height] duration-700"
+          style={{ background: palette.snow, height: `${moundH}%` }}
         />
+        {Array.from({ length: shown }, (_, i) => {
+          const y = Math.round((2 + rnd(i * 3 + 2) * (moundH - 8)) * 10) / 10;
+          const halfWidth = Math.sqrt(2500 - (50 - y) ** 2);
+          const x = Math.round((50 + (rnd(i * 3 + 1) * 2 - 1) * Math.max(8, halfWidth - 9)) * 10) / 10;
+          const tilt = Math.round((rnd(i * 3 + 3) - 0.5) * 56);
+          return (
+            <div
+              key={i}
+              className="animate-drop absolute w-[9%]"
+              style={{ left: `${x - 4.5}%`, bottom: `${y}%`, animationDelay: `${Math.min(i, 12) * 40}ms` }}
+            >
+              <svg
+                viewBox="0 0 28 20"
+                className="block w-full drop-shadow-sm"
+                style={{ transform: `rotate(${tilt}deg)` }}
+                aria-hidden="true"
+              >
+                <rect x="1" y="1" width="26" height="18" rx="2.5" fill={envColors[i % envColors.length]} stroke="rgba(0,0,0,0.18)" />
+                <path d="M2 3 L14 12 L26 3" fill="none" stroke="rgba(0,0,0,0.28)" strokeWidth="1.4" strokeLinejoin="round" />
+              </svg>
+            </div>
+          );
+        })}
         <ObjectArt
           def={def}
-          className="absolute bottom-[8%] left-1/2 w-[44%] -translate-x-1/2 drop-shadow-sm"
+          className="absolute left-1/2 w-[44%] -translate-x-1/2 drop-shadow-sm transition-[bottom] duration-700"
+          style={{ bottom: `${objBottom}%` }}
         />
         <div className="absolute left-[15%] top-[9%] h-[11%] w-[20%] -rotate-[35deg] rounded-full bg-white/55 blur-[3px]" />
       </button>
@@ -158,7 +195,11 @@ export default function Snowball({
         <p className="font-display text-lg leading-tight text-white drop-shadow-sm">
           {ownerName}의 스노우볼 우체통
         </p>
-        <p className="mt-0.5 text-xs text-white/75">12월 25일에 배달돼요</p>
+        <p className="mt-0.5 text-xs text-white/75">
+          {letterCount > 0
+            ? `편지 ${letterCount}통이 쌓였어요 · 12월 25일 배달`
+            : "12월 25일에 배달돼요"}
+        </p>
       </div>
 
       <button

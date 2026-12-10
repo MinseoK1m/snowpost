@@ -192,12 +192,14 @@ export const OBJECTS: ObjectDef[] = [
 export function ObjectArt({
   def,
   className,
+  style,
 }: {
   def: ObjectDef;
   className?: string;
+  style?: React.CSSProperties;
 }) {
   return (
-    <svg viewBox="0 0 100 100" className={className} aria-hidden="true">
+    <svg viewBox="0 0 100 100" className={className} style={style} aria-hidden="true">
       {def.art}
     </svg>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 const MAX = 500;
@@ -16,6 +17,7 @@ export default function LetterForm({
   when: string;
   accent: string;
 }) {
+  const router = useRouter();
   const [sender, setSender] = useState("");
   const [body, setBody] = useState("");
   const [busy, setBusy] = useState(false);
@@ -44,6 +46,7 @@ export default function LetterForm({
     }
     setSent(true);
     setBody("");
+    router.refresh();
   };
 
   if (sent) {
