@@ -20,9 +20,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     .eq("slug", slug)
     .maybeSingle();
   const name = data?.owner_name ?? "친구";
+  const title = `${name}의 스노우볼을 흔들어줘!`;
+  const description = "12/25에 전달될 편지를 남겨보세요~";
   return {
     title: `${name}의 스노우볼 우체통`,
-    description: `${name}에게 편지를 부쳐주세요. 배달일에 소복소복 도착해요.`,
+    description,
+    openGraph: { title, description, siteName: "소복소복 눈꽃 우체국", locale: "ko_KR", type: "website" },
   };
 }
 

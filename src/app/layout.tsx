@@ -16,9 +16,20 @@ const dodum = Gowun_Dodum({
   preload: false,
 });
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://snowpost.netlify.app";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "소복소복 눈꽃 우체국",
   description: "친구에게 12/25에 전달될 편지를 남겨보세요~",
+  openGraph: {
+    title: "소복소복 눈꽃 우체국",
+    description: "친구에게 12/25에 전달될 편지를 남겨보세요~",
+    siteName: "소복소복 눈꽃 우체국",
+    locale: "ko_KR",
+    type: "website",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
