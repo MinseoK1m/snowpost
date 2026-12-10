@@ -42,9 +42,54 @@ body {
   animation: drop 0.8s cubic-bezier(0.3, 0.7, 0.4, 1) backwards;
 }
 
+/* 로딩: 작은 스노우볼 속에 눈이 내려요 */
+@keyframes snow-fall {
+  0% { transform: translate(0, -12px); opacity: 0; }
+  15% { opacity: 1; }
+  50% { transform: translate(4px, 42px); }
+  100% { transform: translate(-3px, 92px); opacity: 0.9; }
+}
+
+.snow-dot {
+  animation: snow-fall var(--d, 2.4s) linear infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-5px) rotate(2deg); }
+}
+
+.animate-bob {
+  animation: bob 2.4s ease-in-out infinite;
+}
+
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 2.2s linear infinite;
+}
+
+@keyframes blink-dots {
+  0%, 20% { opacity: 0.2; }
+  50% { opacity: 1; }
+  100% { opacity: 0.2; }
+}
+
+.loading-dot {
+  animation: blink-dots 1.4s infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-wobble,
-  .animate-drop {
+  .animate-drop,
+  .animate-bob,
+  .animate-spin-slow {
     animation: none;
+  }
+  .snow-dot {
+    animation-duration: 6s;
   }
 }

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { compressPhoto } from "@/lib/compress";
+import { SnowSpinner } from "@/components/SnowLoader";
 
 const MAX = 500;
 
@@ -178,7 +179,13 @@ export default function LetterForm({
         className="mt-4 w-full rounded-2xl py-4 text-lg font-bold text-white shadow-md transition active:scale-[0.98] disabled:opacity-60"
         style={{ background: accent }}
       >
-        {busy ? "부치는 중…" : "편지 부치기"}
+        {busy ? (
+          <span className="inline-flex items-center justify-center gap-2">
+            <SnowSpinner /> 부치는 중…
+          </span>
+        ) : (
+          "편지 부치기"
+        )}
       </button>
     </form>
   );

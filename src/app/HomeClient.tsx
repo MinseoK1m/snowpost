@@ -7,6 +7,7 @@ import Snowball from "@/components/Snowball";
 import ObjectPicker from "@/components/ObjectPicker";
 import { OBJECTS } from "@/lib/objects";
 import { createClient } from "@/lib/supabase/client";
+import { SnowSpinner } from "@/components/SnowLoader";
 
 const STEPS = [
   { n: "1", title: "스노우볼 만들기", body: "가운데 둘 오브제를 고르면 스노우볼 색이 바뀌어요." },
@@ -124,7 +125,13 @@ export default function HomeClient({
                 onClick={() => loginWithKakao(true)}
                 className="w-full rounded-2xl bg-[#FEE500] py-4 text-lg font-bold text-[#191919] shadow-md transition active:scale-[0.98] disabled:opacity-60"
               >
-                {busy ? "잠시만요…" : "2. 이 친구로 스노우볼 만들기"}
+                {busy ? (
+                  <span className="inline-flex items-center justify-center gap-2">
+                    <SnowSpinner /> 카카오로 이동 중…
+                  </span>
+                ) : (
+                  "2. 이 친구로 스노우볼 만들기"
+                )}
               </button>
               <button
                 type="button"

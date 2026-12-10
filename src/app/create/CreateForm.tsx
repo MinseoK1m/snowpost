@@ -6,6 +6,7 @@ import Snowball from "@/components/Snowball";
 import ObjectPicker from "@/components/ObjectPicker";
 import { OBJECTS } from "@/lib/objects";
 import { createClient } from "@/lib/supabase/client";
+import { SnowSpinner } from "@/components/SnowLoader";
 
 export default function CreateForm({
   userId,
@@ -104,7 +105,13 @@ export default function CreateForm({
           className="mt-8 w-full rounded-2xl py-4 text-lg font-bold text-white shadow-md transition active:scale-[0.98] disabled:opacity-60"
           style={{ background: palette.accent }}
         >
-          {busy ? "만드는 중…" : "우체통 열기"}
+          {busy ? (
+            <span className="inline-flex items-center justify-center gap-2">
+              <SnowSpinner /> 만드는 중…
+            </span>
+          ) : (
+            "우체통 열기"
+          )}
         </button>
       </form>
     </main>

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import ObjectPicker from "@/components/ObjectPicker";
 import { OBJECTS } from "@/lib/objects";
 import { createClient } from "@/lib/supabase/client";
+import { SnowSpinner } from "@/components/SnowLoader";
 
 export default function EditDesign({
   globeId,
@@ -100,7 +101,13 @@ export default function EditDesign({
           className="flex-1 rounded-2xl py-3 font-bold text-white shadow-md disabled:opacity-60"
           style={{ background: accent }}
         >
-          {busy ? "저장 중…" : "저장"}
+          {busy ? (
+            <span className="inline-flex items-center justify-center gap-2">
+              <SnowSpinner /> 저장 중…
+            </span>
+          ) : (
+            "저장"
+          )}
         </button>
       </div>
     </section>
