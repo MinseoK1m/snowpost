@@ -79,7 +79,7 @@ export default function CreateForm({
               setError("");
             }}
             maxLength={12}
-            placeholder="예: 민서"
+            placeholder="예: 소복이"
             className="mt-3 w-full rounded-2xl border-0 bg-white/90 px-4 py-3 text-center text-lg text-[#222] outline-none focus:ring-4"
             style={{ ["--tw-ring-color" as string]: palette.accent }}
           />
