@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { compressPhoto } from "@/lib/compress";
 
 const MAX = 500;
 
@@ -23,6 +24,14 @@ export default function LetterForm({
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
+  const [photo, setPhoto] = useState<File | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const preview = useMemo(() => (photo ? URL.createObjectURL(photo) : null), [photo]);
+  useEffect(() => {
+    return () => {
+      if (preview) URL.revokeObjectURL(preview);
+    };
+  }, [preview]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,10 +43,29 @@ export default function LetterForm({
     setBusy(true);
     setError("");
     const supabase = createClient();
+
+    let photoPath: string | null = null;
+    if (photo) {
+      try {
+        const blob = await compressPhoto(photo);
+        const path = `${globeId}/${crypto.randomUUID()}.jpg`;
+        const { error: upErr } = await supabase.storage
+          .from("letter-photos")
+          .upload(path, blob, { contentType: "image/jpeg" });
+        if (upErr) throw upErr;
+        photoPath = path;
+      } catch {
+        setBusy(false);
+        setError("사진을 올리지 못했어요. 다른 사진으로 해보거나 사진 없이 부쳐주세요.");
+        return;
+      }
+    }
+
     const { error: err } = await supabase.from("letters").insert({
       globe_id: globeId,
       sender_name: sender.trim() || "익명",
       body: text,
+      photo_path: photoPath,
     });
     setBusy(false);
     if (err) {
@@ -46,6 +74,7 @@ export default function LetterForm({
     }
     setSent(true);
     setBody("");
+    setPhoto(null);
     router.refresh();
   };
 
@@ -98,6 +127,44 @@ export default function LetterForm({
       <p className="mt-1 text-right text-xs opacity-60">
         {body.length}/{MAX}
       </p>
+
+      <div className="mt-3">
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={(e) => {
+            setPhoto(e.target.files?.[0] ?? null);
+            setError("");
+          }}
+        />
+        {preview ? (
+          <div className="flex items-center gap-3 rounded-2xl bg-white/90 p-3 text-[#222]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={preview} alt="첨부할 사진" className="h-16 w-16 rounded-lg object-cover" />
+            <p className="flex-1 text-left text-sm">추억 사진이 함께 전달돼요</p>
+            <button
+              type="button"
+              onClick={() => {
+                setPhoto(null);
+                if (fileRef.current) fileRef.current.value = "";
+              }}
+              className="rounded-full px-3 py-1 text-sm underline"
+            >
+              빼기
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            className="w-full rounded-2xl border-2 border-dashed border-current/30 bg-white/50 py-3 text-sm font-bold"
+          >
+            + 추억 사진 한 장 달기 (선택)
+          </button>
+        )}
+      </div>
 
       {error && (
         <p role="alert" className="mt-2 text-center text-sm font-bold text-[#c0392b]">
