@@ -10,6 +10,16 @@
   --font-display: var(--font-jua), var(--font-dodum), sans-serif;
 }
 
+/* 폰에서 누를 때 생기는 회색 네모를 없애요 */
+button,
+a,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus:not(:focus-visible) {
+  outline: none;
+}
+
 body {
   background: var(--page);
   color: var(--ink);

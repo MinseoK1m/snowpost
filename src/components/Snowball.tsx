@@ -319,7 +319,7 @@ export default function Snowball({
         type="button"
         onClick={() => shake(1)}
         aria-label="스노우볼 흔들기"
-        className={`relative block aspect-square w-full cursor-pointer overflow-hidden rounded-full border-[5px] border-white/80 shadow-[inset_0_-14px_30px_rgba(0,0,0,0.08),0_18px_40px_rgba(0,0,0,0.12)] transition-[background] duration-700 ${
+        className={`relative block aspect-square w-full cursor-pointer overflow-hidden rounded-full outline-none [-webkit-tap-highlight-color:transparent] focus:outline-none border-[5px] border-white/80 shadow-[inset_0_-14px_30px_rgba(0,0,0,0.08),0_18px_40px_rgba(0,0,0,0.12)] transition-[background] duration-700 ${
           wobble ? "animate-wobble" : ""
         }`}
         style={{
