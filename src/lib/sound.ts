@@ -226,6 +226,22 @@ export function playShake(power = 1) {
 
     at += 0.15 + Math.random() * 0.1;
   }
+
+  // 샤라라라락: 하프를 쓸어내리듯 포근한 음들이 차례로 흩날려요.
+  // 잡음이 아니라 부드러운 음이라 긁히지 않고, 중간 높이라 날카롭지 않아요.
+  const SPARKLE = [523.3, 587.3, 659.3, 784, 880, 1046.5]; // C5 D5 E5 G5 A5 C6
+  const notes = 9 + Math.round(p * 3);
+  const rise = Math.random() < 0.5;
+  for (let i = 0; i < notes; i++) {
+    const k = i / (notes - 1);
+    const idx = Math.min(
+      SPARKLE.length - 1,
+      Math.floor((rise ? k : 1 - k) * SPARKLE.length * 0.999),
+    );
+    const when = t + 0.12 + k * 0.85 + Math.random() * 0.03;
+    const loud = 0.13 * (0.55 + 0.45 * Math.sin(Math.PI * k)); // 가운데가 제일 커요
+    chime(c, when, SPARKLE[idx], 0.9, loud, bus);
+  }
 }
 
 // 장식이 눈 위에 내려앉을 때: 폭신
