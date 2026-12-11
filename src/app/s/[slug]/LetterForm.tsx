@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { compressPhoto } from "@/lib/compress";
@@ -87,11 +88,28 @@ export default function LetterForm({
         <p className="mt-2 text-sm text-[#555]">
           {ownerName}에게 소복소복 도착했어요.
         </p>
+
+        <div
+          className="mt-6 rounded-2xl px-4 py-5"
+          style={{ background: `color-mix(in srgb, ${accent} 10%, white)` }}
+        >
+          <p className="font-display text-lg">나도 한마디 받아볼래?</p>
+          <p className="mt-1 text-sm text-[#555]">
+            나만의 스노우볼을 만들면 친구들의 편지가 소복소복 쌓여요.
+          </p>
+          <Link
+            href="/?from=letter"
+            className="mt-4 inline-block rounded-full px-6 py-3 text-base font-bold text-white shadow-sm transition-transform active:scale-95"
+            style={{ background: accent }}
+          >
+            나도 스노우볼 만들기
+          </Link>
+        </div>
+
         <button
           type="button"
           onClick={() => setSent(false)}
-          className="mt-5 rounded-full px-5 py-2 text-sm font-bold text-white"
-          style={{ background: accent }}
+          className="mt-4 text-sm text-[#777] underline underline-offset-4"
         >
           편지 하나 더 부치기
         </button>
