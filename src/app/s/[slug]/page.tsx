@@ -128,7 +128,7 @@ export default async function GlobePage({ params }: Props) {
           />
         )}
 
-        {isOwner && letters.length > 0 && <PolaroidWall letters={letters} />}
+        {isOwner && letters.length > 0 && <PolaroidWall letters={letters} slug={slug} />}
       </div>
     </main>
   );

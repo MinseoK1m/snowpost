@@ -72,8 +72,40 @@ function Card({
   );
 }
 
-export default function PolaroidWall({ letters }: { letters: WallLetter[] }) {
+export default function PolaroidWall({ letters, slug }: { letters: WallLetter[]; slug: string }) {
   const router = useRouter();
+  const [saving, setSaving] = useState(false);
+  const [saveMsg, setSaveMsg] = useState("");
+
+  // 이 편지를 폴라로이드 사진처럼 이미지로 저장해요
+  const saveImage = async (id: string) => {
+    setSaving(true);
+    setSaveMsg("");
+    try {
+      const res = await fetch(`/s/${slug}/keepsake?id=${id}`);
+      if (!res.ok) throw new Error("fetch");
+      const blob = await res.blob();
+      const file = new File([blob], "snowball-letter.png", { type: "image/png" });
+      if (navigator.canShare?.({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file] });
+          return;
+        } catch (e) {
+          if (e instanceof DOMException && e.name === "AbortError") return;
+        }
+      }
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "snowball-letter.png";
+      a.click();
+      window.setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      setSaveMsg("이미지를 저장했어요.");
+    } catch {
+      setSaveMsg("이미지를 만들지 못했어요. 잠시 뒤에 다시 해주세요.");
+    } finally {
+      setSaving(false);
+    }
+  };
   const [openId, setOpenId] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -84,6 +116,7 @@ export default function PolaroidWall({ letters }: { letters: WallLetter[] }) {
     setOpenId(null);
     setConfirming(false);
     setDelError("");
+    setSaveMsg("");
   };
 
   const remove = async () => {
@@ -181,8 +214,17 @@ export default function PolaroidWall({ letters }: { letters: WallLetter[] }) {
             </p>
             <button
               type="button"
+              onClick={() => saveImage(current.id)}
+              disabled={saving}
+              className="mt-4 w-full rounded-2xl border-2 border-[#3b3226] py-3 font-bold text-[#3b3226] disabled:opacity-60"
+            >
+              {saving ? "이미지 만드는 중…" : "이미지로 저장하기"}
+            </button>
+            {saveMsg && <p className="mt-2 text-center text-sm text-[#8a7a68]">{saveMsg}</p>}
+            <button
+              type="button"
               onClick={close}
-              className="mt-4 w-full rounded-2xl bg-[#3b3226] py-3 font-bold text-white"
+              className="mt-3 w-full rounded-2xl bg-[#3b3226] py-3 font-bold text-white"
             >
               닫기
             </button>
