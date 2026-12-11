@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { OBJECTS } from "@/lib/objects";
+import { playStick, unlockAudio } from "@/lib/sound";
 
 export const PROLOGUE_KEY = "snowpost-prologue-seen";
 
@@ -36,15 +37,7 @@ function PaperFilter({
 }) {
   return (
     <filter id={id} x="-15%" y="-15%" width="130%" height="130%" colorInterpolationFilters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency={freq} numOctaves="2" seed="2" result="n">
-        <animate
-          attributeName="seed"
-          values="2;5;8;3"
-          dur="0.8s"
-          calcMode="discrete"
-          repeatCount="indefinite"
-        />
-      </feTurbulence>
+      <feTurbulence type="fractalNoise" baseFrequency={freq} numOctaves="2" seed="2" result="n" />
       <feDisplacementMap in="SourceGraphic" in2="n" scale={scale} xChannelSelector="R" yChannelSelector="G" result="d" />
       <feMorphology in="d" operator="dilate" radius={radius} result="dil" />
       <feFlood floodColor="#fffaf0" result="paper" />
@@ -136,16 +129,19 @@ const STICKERS: Sticker[] = [
 const FINAL_LINES = ["친구들한테 이거", "받아볼래?"];
 const LAST = 3;
 
-const FLAKES = Array.from({ length: 12 }, (_, i) => ({
-  left: (i * 37 + 11) % 100,
-  size: 5 + ((i * 5) % 6),
-  delay: -((i * 0.7) % 5),
-  dur: 4 + (i % 4),
-}));
-
 export default function Prologue({ onClose }: { onClose: () => void }) {
   const [scene, setScene] = useState(0);
   const last = scene === LAST;
+
+  // 쪽지나 스티커가 붙는 순간에 맞춰 아주 작은 "톡" 소리를 내요
+  useEffect(() => {
+    const timers: number[] = [];
+    const queue = (delay: number, pitch: number) =>
+      timers.push(window.setTimeout(() => playStick(pitch), delay * 1000 + 120));
+    NOTES.filter((n) => n.from === scene).forEach((n, i) => queue(n.delay, 0.9 + (i % 3) * 0.12));
+    STICKERS.filter((s) => s.from === scene).forEach((s) => queue(s.delay, 1.3));
+    return () => timers.forEach((t) => window.clearTimeout(t));
+  }, [scene]);
 
   const finish = () => {
     try {
@@ -153,7 +149,11 @@ export default function Prologue({ onClose }: { onClose: () => void }) {
     } catch {}
     onClose();
   };
-  const next = () => (last ? finish() : setScene((s) => s + 1));
+  const next = () => {
+    unlockAudio(); // 폰에서는 화면을 한 번 눌러야 소리를 낼 수 있어요
+    if (last) finish();
+    else setScene((s) => s + 1);
+  };
 
   return (
     <div
@@ -163,22 +163,6 @@ export default function Prologue({ onClose }: { onClose: () => void }) {
       aria-label="프롤로그"
     >
       <PaperDefs />
-
-      {/* 눈송이 종이 조각 */}
-      {FLAKES.map((f, i) => (
-        <span
-          key={i}
-          aria-hidden="true"
-          className="cut-snow pointer-events-none absolute top-0 rounded-full bg-[#fffaf0] opacity-80"
-          style={{
-            left: `${f.left}%`,
-            width: f.size,
-            height: f.size,
-            animationDelay: `${f.delay}s`,
-            animationDuration: `${f.dur}s`,
-          }}
-        />
-      ))}
 
       <div className="relative z-10 flex items-center justify-end px-5 pt-4">
         <button
@@ -196,8 +180,8 @@ export default function Prologue({ onClose }: { onClose: () => void }) {
         onClick={next}
       >
         <div className="relative mx-auto h-full max-h-[520px] w-full">
-          <div className="cut-in-up absolute inset-x-0 top-[2%] bottom-[6%]">
-            <div className="cut-jitter relative h-full w-full" style={{ transform: "rotate(-1.2deg)" }}>
+          <div className="cut-text absolute inset-x-0 top-[2%] bottom-[6%]">
+            <div className="relative h-full w-full" style={{ transform: "rotate(-1.2deg)" }}>
               {/* 종이 한 장 */}
               <div
                 aria-hidden="true"
@@ -229,8 +213,8 @@ export default function Prologue({ onClose }: { onClose: () => void }) {
                 >
                   <div className="cut-pop" style={{ animationDelay: `${n.delay}s` }}>
                     <div
-                      className="cut-jitter relative px-3 py-3"
-                      style={{ transform: `rotate(${n.rot}deg)`, animationDelay: `${-(i % 4) * 0.2}s` }}
+                      className="relative px-3 py-3"
+                      style={{ transform: `rotate(${n.rot}deg)` }}
                     >
                       <div
                         aria-hidden="true"
@@ -255,8 +239,7 @@ export default function Prologue({ onClose }: { onClose: () => void }) {
                 >
                   <div className="cut-pop" style={{ animationDelay: `${s.delay}s` }}>
                     <div
-                      className="cut-jitter"
-                      style={{ transform: `rotate(${s.rot}deg)`, animationDelay: `${-(i % 4) * 0.2}s` }}
+                      style={{ transform: `rotate(${s.rot}deg)` }}
                     >
                       <div style={{ aspectRatio: "1 / 1" }}>
                         {s.kind === "obj" && s.id ? (

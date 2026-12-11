@@ -214,9 +214,13 @@ body {
 
 /* ===== 프롤로그: 종이를 오려 한 장씩 찍어 이은 스톱모션 ===== */
 /* 사물 속 움직임도 부드럽게 이어지지 않고 뚝뚝 끊겨 보이게 해요 */
-.stopmo [class*="obj-"],
+/* 너무 어지럽지 않도록, 프롤로그 안에서는 눈 깜박임만 남기고 나머지 상시 움직임은 멈춰요 */
+.stopmo [class*="obj-"]:not(.obj-blink),
 .stopmo [class*="animate-"] {
-  animation-timing-function: steps(4, end) !important;
+  animation: none !important;
+}
+.stopmo .obj-blink {
+  animation-timing-function: steps(3, end) !important;
 }
 .paper-grain {
   background-color: #55648f;
@@ -251,10 +255,10 @@ body {
   from { transform: translateY(120%) rotate(6deg); }
   to { transform: translateY(0) rotate(0deg); }
 }
-.cut-pop { animation: cut-pop 0.5s steps(4, end) both; }
+.cut-pop { animation: cut-pop 0.4s steps(3, end) both; }
 @keyframes cut-pop {
-  from { transform: scale(0.3) rotate(-12deg); opacity: 0; }
-  to { transform: scale(1) rotate(0deg); opacity: 1; }
+  from { transform: scale(0.88); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
 }
 /* 눈송이 종이 조각이 뚝뚝 내려와요 */
 .cut-snow { animation: cut-snow 5s steps(14, end) infinite; }

@@ -309,6 +309,38 @@ export function playOpen() {
   }
 }
 
+// 롤링페이퍼에 쪽지를 톡 붙일 때: 아주 작고 포근한 소리
+export function playStick(pitch = 1) {
+  const c = getCtx();
+  if (!c || !master) return;
+  const t = c.currentTime;
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(0.16, t + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+  g.connect(master);
+  const o = c.createOscillator();
+  o.type = "sine";
+  const f0 = 330 * pitch;
+  o.frequency.setValueAtTime(f0, t);
+  o.frequency.exponentialRampToValueAtTime(f0 * 0.6, t + 0.14);
+  o.connect(g);
+  o.start(t);
+  o.stop(t + 0.18);
+  // 종이가 닿는 아주 작은 바스락
+  const src = c.createBufferSource();
+  src.buffer = noiseBuffer(c, 0.05);
+  const lp = c.createBiquadFilter();
+  lp.type = "lowpass";
+  lp.frequency.value = 1200;
+  const ng = c.createGain();
+  ng.gain.setValueAtTime(0.0001, t);
+  ng.gain.linearRampToValueAtTime(0.05, t + 0.008);
+  ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+  src.connect(lp).connect(ng).connect(master);
+  src.start(t);
+}
+
 // 켜기 버튼을 눌렀을 때 들려주는 작은 소리
 export function playPreview() {
   const c = getCtx();
