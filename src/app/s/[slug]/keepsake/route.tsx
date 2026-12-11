@@ -48,10 +48,20 @@ export async function GET(
     day: "numeric",
   });
 
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Seoul",
+    year: "2-digit",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date(letter.created_at));
+  const pick = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  const stampText = `'${pick("year")} ${pick("month")} ${pick("day")}`;
+
   const res = await renderKeepsake({
     body: letter.body,
     sender: letter.sender_name,
     dateText,
+    stampText,
     photoUrl,
     palette: def.palette,
   });

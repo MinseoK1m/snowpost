@@ -5,17 +5,12 @@ import type { Palette } from "@/lib/objects";
 
 export const KEEPSAKE_SIZE = { width: 1080, height: 1350 };
 
+// 느좋체 (디셋, SIL OFL 1.1, Pretendard 기반) — 카드 글씨에 써요
 async function loadFonts() {
   const dir = path.join(process.cwd(), "src/assets/fonts");
-  const [pen, jua] = await Promise.all([
-    readFile(path.join(dir, "NanumPenScript-Regular.ttf")),
-    readFile(path.join(dir, "jua-latin.woff")),
-  ]);
-  const toBuf = (b: Buffer) => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
-  return [
-    { name: "Pen", data: toBuf(pen), weight: 400 as const, style: "normal" as const },
-    { name: "Pen", data: toBuf(jua), weight: 400 as const, style: "normal" as const },
-  ];
+  const font = await readFile(path.join(dir, "Neujoh-Regular.ttf"));
+  const data = font.buffer.slice(font.byteOffset, font.byteOffset + font.byteLength) as ArrayBuffer;
+  return [{ name: "Neujoh", data, weight: 400 as const, style: "normal" as const }];
 }
 
 function clip(text: string, max: number) {
@@ -23,24 +18,27 @@ function clip(text: string, max: number) {
   return t.length > max ? `${t.slice(0, max).trimEnd()}…` : t;
 }
 
-// 편지 하나를 폴라로이드 사진처럼 담은 소장용 이미지 (흰 바탕 + 연필 손글씨)
+// 편지 하나를 Dazz 캠 폴라로이드처럼 담은 소장용 이미지 (흰 바탕, 작은 중앙 정렬 글씨)
 export async function renderKeepsake({
   body,
   sender,
   dateText,
+  stampText,
   photoUrl,
   palette,
 }: {
   body: string;
   sender: string;
   dateText: string;
+  stampText: string; // 사진 모서리의 주황 날짜 도장 (예: 26 12 11)
   photoUrl: string | null;
   palette: Palette;
 }) {
   const fonts = await loadFonts();
-  const pencil = "#5b5b5b";
+  const ink = "#3d3d3d";
   const plain = body.replace(/\s+/g, " ").trim();
-  const msgSize = plain.length < 40 ? 88 : plain.length < 90 ? 68 : plain.length < 160 ? 56 : plain.length < 260 ? 46 : 38;
+  const msgSize =
+    plain.length < 40 ? 64 : plain.length < 90 ? 52 : plain.length < 160 ? 44 : plain.length < 260 ? 37 : 31;
 
   return new ImageResponse(
     (
@@ -52,82 +50,93 @@ export async function renderKeepsake({
           alignItems: "center",
           justifyContent: "center",
           background: "#ffffff",
-          fontFamily: "Pen",
+          fontFamily: "Neujoh",
           position: "relative",
         }}
       >
         <div
           style={{
-            width: 860,
+            width: 820,
             display: "flex",
             flexDirection: "column",
-            background: "#fefefe",
-            padding: "40px 40px 34px",
-            border: "1px solid #ececec",
-            boxShadow: "0 24px 56px rgba(0,0,0,0.16)",
-            transform: "rotate(-1.6deg)",
-            position: "relative",
+            alignItems: "center",
+            background: "#fbfaf6",
+            padding: "38px 38px 46px",
+            border: "1px solid #eeece5",
+            boxShadow: "0 16px 38px rgba(0,0,0,0.12), 0 2px 6px rgba(0,0,0,0.07)",
           }}
         >
-          {/* 마스킹 테이프 */}
-          <div
-            style={{
-              position: "absolute",
-              top: -26,
-              left: 330,
-              width: 200,
-              height: 52,
-              background: "rgba(236,214,190,0.85)",
-              transform: "rotate(3deg)",
-              display: "flex",
-            }}
-          />
-
           {/* 사진 칸 */}
-          {photoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={photoUrl}
-              width={780}
-              height={780}
-              style={{ width: 780, height: 780, objectFit: "cover", background: "#eee" }}
-              alt=""
-            />
-          ) : (
+          <div style={{ width: 744, height: 744, display: "flex", position: "relative" }}>
+            {photoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={photoUrl}
+                width={744}
+                height={744}
+                style={{ width: 744, height: 744, objectFit: "cover", background: "#eee" }}
+                alt=""
+              />
+            ) : (
+              <div
+                style={{
+                  width: 744,
+                  height: 744,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  textAlign: "center",
+                  padding: 64,
+                  background: `linear-gradient(180deg, ${palette.sky1}, ${palette.sky2})`,
+                  color: "#3f4656",
+                  fontSize: msgSize,
+                  lineHeight: 1.45,
+                }}
+              >
+                {clip(body, 380)}
+              </div>
+            )}
+            {/* Dazz 캠 같은 주황색 날짜 도장 */}
             <div
               style={{
-                width: 780,
-                height: 780,
+                position: "absolute",
+                right: 26,
+                bottom: 22,
                 display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                textAlign: "center",
-                padding: 56,
-                background: `linear-gradient(180deg, ${palette.sky1}, ${palette.sky2})`,
-                color: "#4a4a4a",
-                fontSize: msgSize,
-                lineHeight: 1.3,
+                fontSize: 30,
+                color: "#f08a24",
+                letterSpacing: 2,
               }}
             >
-              {clip(body, 380)}
+              {stampText}
             </div>
-          )}
+          </div>
 
-          {/* 연필로 쓴 글씨 */}
-          <div style={{ display: "flex", flexDirection: "column", marginTop: 26, color: pencil }}>
+          {/* 사진 아래 작은 글씨, 가운데 정렬 */}
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              marginTop: 34,
+              color: ink,
+              textAlign: "center",
+            }}
+          >
             {photoUrl && (
-              <div style={{ display: "flex", fontSize: 50, lineHeight: 1.3 }}>{clip(body, 78)}</div>
+              <div style={{ display: "flex", fontSize: 30, lineHeight: 1.5, maxWidth: 640 }}>
+                {clip(body, 90)}
+              </div>
             )}
             <div
               style={{
                 display: "flex",
-                alignItems: "flex-end",
-                justifyContent: "space-between",
-                marginTop: photoUrl ? 14 : 4,
+                fontSize: 25,
+                marginTop: photoUrl ? 14 : 0,
+                opacity: 0.55,
               }}
             >
-              <div style={{ display: "flex", fontSize: 34, opacity: 0.7 }}>{dateText}</div>
-              <div style={{ display: "flex", fontSize: 54 }}>- {sender}</div>
+              {sender} · {dateText}
             </div>
           </div>
         </div>
@@ -135,16 +144,17 @@ export async function renderKeepsake({
         <div
           style={{
             position: "absolute",
-            bottom: 34,
+            bottom: 36,
             left: 0,
             right: 0,
             display: "flex",
             justifyContent: "center",
-            fontSize: 30,
-            color: "#bdbdbd",
+            fontSize: 24,
+            color: "#c9c9c9",
+            letterSpacing: 1,
           }}
         >
-          소복소복 눈꽃 우체국 · nooklet.kr
+          nooklet.kr
         </div>
       </div>
     ),
