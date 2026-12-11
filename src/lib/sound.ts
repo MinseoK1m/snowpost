@@ -314,36 +314,33 @@ export function playStick(pitch = 1) {
   const c = getCtx();
   if (!c || !master) return;
   const t = c.currentTime;
+  // 음(띠링/뚜웅)이 아니라 종이 소리: 걸러낸 잡음만 써서 "사락" 하고 짧게 끝나요.
+  // 1) 종이가 스치는 소리
+  const src = c.createBufferSource();
+  src.buffer = noiseBuffer(c, 0.14);
+  const bp = c.createBiquadFilter();
+  bp.type = "bandpass";
+  bp.frequency.value = (1700 + Math.random() * 500) * pitch;
+  bp.Q.value = 0.7;
   const g = c.createGain();
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.linearRampToValueAtTime(0.4, t + 0.01);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
-  g.connect(master);
-  // 폰 스피커는 낮은 소리를 거의 못 내서, 아래 두 음 모두 500Hz 위쪽으로 잡아요
-  for (const [mult, rel] of [[1, 1], [1.5, 0.35]] as const) {
-    const o = c.createOscillator();
-    o.type = "sine";
-    const f0 = 520 * pitch * mult;
-    o.frequency.setValueAtTime(f0, t);
-    o.frequency.exponentialRampToValueAtTime(f0 * 0.75, t + 0.16);
-    const og = c.createGain();
-    og.gain.value = rel;
-    o.connect(og).connect(g);
-    o.start(t);
-    o.stop(t + 0.22);
-  }
-  // 종이가 닿는 아주 작은 바스락
-  const src = c.createBufferSource();
-  src.buffer = noiseBuffer(c, 0.05);
+  g.gain.linearRampToValueAtTime(0.9, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+  src.connect(bp).connect(g).connect(master);
+  src.start(t);
+
+  // 2) 쪽지가 종이에 닿는 아주 작은 "탁"
+  const tap = c.createBufferSource();
+  tap.buffer = noiseBuffer(c, 0.04);
   const lp = c.createBiquadFilter();
   lp.type = "lowpass";
-  lp.frequency.value = 2200;
-  const ng = c.createGain();
-  ng.gain.setValueAtTime(0.0001, t);
-  ng.gain.linearRampToValueAtTime(0.12, t + 0.008);
-  ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
-  src.connect(lp).connect(ng).connect(master);
-  src.start(t);
+  lp.frequency.value = 700;
+  const tg = c.createGain();
+  tg.gain.setValueAtTime(0.0001, t + 0.09);
+  tg.gain.linearRampToValueAtTime(0.5, t + 0.097);
+  tg.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
+  tap.connect(lp).connect(tg).connect(master);
+  tap.start(t + 0.09);
 }
 
 // 켜기 버튼을 눌렀을 때 들려주는 작은 소리
