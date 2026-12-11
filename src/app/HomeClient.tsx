@@ -12,7 +12,7 @@ import { HOME_SUB, HOME_TITLE, SERVICE_NAME } from "@/lib/copy";
 
 const STEPS = [
   { n: "1", title: "스노우볼 만들기", body: "가운데 둘 오브제를 고르면 스노우볼 색이 바뀌어요." },
-  { n: "2", title: "링크 보내기", body: "친구들은 로그인 없이 편지를 부칠 수 있어요." },
+  { n: "2", title: "링크 보내기", body: "친구들은 카카오로 간단히 로그인해서 편지를 부쳐요." },
   { n: "3", title: "편지 모아보기", body: "쌓인 편지는 언제든 열어볼 수 있고, 10통이 넘으면 캐롤이 흘러요." },
 ];
 
@@ -99,6 +99,9 @@ export default function HomeClient({
               >
                 내 스노우볼 보러가기
               </Link>
+              <Link href="/me" className="text-center text-sm underline opacity-70">
+                마이페이지 · 내가 남긴 편지 보기
+              </Link>
               <button type="button" onClick={logout} className="text-sm underline opacity-60">
                 로그아웃
               </button>
@@ -111,6 +114,9 @@ export default function HomeClient({
                 style={{ background: palette.accent }}
               >
                 이 친구로 스노우볼 만들기
+              </Link>
+              <Link href="/me" className="text-center text-sm underline opacity-70">
+                마이페이지 · 내가 남긴 편지 보기
               </Link>
               <button type="button" onClick={logout} className="text-sm underline opacity-60">
                 로그아웃

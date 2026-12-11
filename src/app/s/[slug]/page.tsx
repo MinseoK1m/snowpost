@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Snowball from "@/components/Snowball";
@@ -86,7 +87,14 @@ export default async function GlobePage({ params }: Props) {
       style={{ background: palette.page, color: palette.ink }}
     >
       <div className="mx-auto flex max-w-md flex-col items-center">
-        <p className="text-sm opacity-70">소복소복 눈꽃 우체국</p>
+        <div className="flex w-full items-center justify-between text-sm opacity-70">
+          <Link href="/">소복소복 눈꽃 우체국</Link>
+          {user && (
+            <Link href="/me" className="underline underline-offset-4">
+              마이페이지
+            </Link>
+          )}
+        </div>
 
         <div className="mt-6 w-full">
           <Snowball def={def} ownerName={globe.owner_name} letterCount={total} />
@@ -115,6 +123,8 @@ export default async function GlobePage({ params }: Props) {
             globeId={globe.id}
             ownerName={globe.owner_name}
             accent={palette.accent}
+            userId={user?.id ?? null}
+            slug={slug}
           />
         )}
 

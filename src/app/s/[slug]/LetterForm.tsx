@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { compressPhoto } from "@/lib/compress";
 import { SnowSpinner } from "@/components/SnowLoader";
+import KakaoLoginButton from "@/components/KakaoLoginButton";
 import { playSend } from "@/lib/sound";
 import { LETTER_TITLE, ga } from "@/lib/copy";
 
@@ -25,10 +26,14 @@ export default function LetterForm({
   globeId,
   ownerName,
   accent,
+  userId,
+  slug,
 }: {
   globeId: string;
   ownerName: string;
   accent: string;
+  userId: string | null;
+  slug: string;
 }) {
   const router = useRouter();
   const [sender, setSender] = useState("");
@@ -47,6 +52,7 @@ export default function LetterForm({
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!userId) return;
     const text = body.trim();
     if (!text) {
       setError("편지 내용을 적어주세요.");
@@ -69,7 +75,7 @@ export default function LetterForm({
     if (photo) {
       try {
         const blob = await compressPhoto(photo);
-        const path = `${globeId}/${crypto.randomUUID()}.jpg`;
+        const path = `${globeId}/${userId}/${crypto.randomUUID()}.jpg`;
         const { error: upErr } = await supabase.storage
           .from("letter-photos")
           .upload(path, blob, { contentType: "image/jpeg" });
@@ -94,7 +100,9 @@ export default function LetterForm({
       setError(
         m.includes("links_not_allowed")
           ? "링크는 편지에 넣을 수 없어요. 마음만 담아주세요."
-          : m.includes("too_many_letters")
+          : m.includes("login_required") || err.code === "42501"
+            ? "로그인이 풀렸어요. 새로고침해서 다시 로그인해주세요."
+            : m.includes("too_many_letters")
             ? "지금 편지가 한꺼번에 몰리고 있어요. 조금 있다가 다시 부쳐주세요."
             : m.includes("mailbox_full")
               ? "이 우체통은 편지가 가득 찼어요."
@@ -137,13 +145,38 @@ export default function LetterForm({
           </Link>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setSent(false)}
-          className="mt-4 text-sm text-[#777] underline underline-offset-4"
-        >
-          편지 하나 더 부치기
-        </button>
+        <div className="mt-4 flex items-center justify-center gap-5 text-sm text-[#777]">
+          <button
+            type="button"
+            onClick={() => setSent(false)}
+            className="underline underline-offset-4"
+          >
+            편지 하나 더 부치기
+          </button>
+          <Link href="/me" className="underline underline-offset-4">
+            내가 보낸 편지 보기
+          </Link>
+        </div>
+      </section>
+    );
+  }
+
+  if (!userId) {
+    return (
+      <section className="mt-10 w-full text-center">
+        <h2 className="font-display text-2xl">{LETTER_TITLE}</h2>
+        <p className="mt-2 text-sm opacity-75">
+          {ownerName}
+          {ga(ownerName)} 읽고 힘이 날 거예요.
+          <br />
+          카카오로 로그인하면 편지를 쓸 수 있어요.
+          <br />
+          보내는 사람을 비워두면 {ownerName}에게는 익명으로 전해져요.
+        </p>
+        <div className="mt-5">
+          <KakaoLoginButton next={`/s/${slug}`} label="카카오로 로그인하고 편지 쓰기" />
+        </div>
+        <p className="mt-3 text-xs opacity-60">닉네임만 쓰고, 편지에는 이름이 드러나지 않아요.</p>
       </section>
     );
   }
