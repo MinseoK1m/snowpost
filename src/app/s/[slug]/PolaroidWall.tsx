@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
 import { playOpen } from "@/lib/sound";
 
 export type WallLetter = {
@@ -8,6 +10,7 @@ export type WallLetter = {
   sender_name: string;
   body: string;
   photoUrl: string | null;
+  photoPath: string | null;
 };
 
 function rnd(n: number) {
@@ -70,8 +73,41 @@ function Card({
 }
 
 export default function PolaroidWall({ letters }: { letters: WallLetter[] }) {
+  const router = useRouter();
   const [openId, setOpenId] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [delError, setDelError] = useState("");
   const current = letters.find((l) => l.id === openId) ?? null;
+
+  const close = () => {
+    setOpenId(null);
+    setConfirming(false);
+    setDelError("");
+  };
+
+  const remove = async () => {
+    if (!current) return;
+    setDeleting(true);
+    setDelError("");
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from("letters")
+      .delete()
+      .eq("id", current.id)
+      .select("id");
+    if (error || !data || data.length === 0) {
+      setDeleting(false);
+      setDelError("지우지 못했어요. 잠시 뒤에 다시 해주세요.");
+      return;
+    }
+    if (current.photoPath) {
+      await supabase.storage.from("letter-photos").remove([current.photoPath]);
+    }
+    setDeleting(false);
+    close();
+    router.refresh();
+  };
 
   const rows: WallLetter[][] = [];
   for (let i = 0; i < letters.length; i += 2) rows.push(letters.slice(i, i + 2));
@@ -125,7 +161,7 @@ export default function PolaroidWall({ letters }: { letters: WallLetter[] }) {
       {current && (
         <div
           className="fixed inset-0 z-50 grid place-items-center bg-black/55 p-5"
-          onClick={() => setOpenId(null)}
+          onClick={close}
           role="dialog"
           aria-modal="true"
         >
@@ -145,11 +181,49 @@ export default function PolaroidWall({ letters }: { letters: WallLetter[] }) {
             </p>
             <button
               type="button"
-              onClick={() => setOpenId(null)}
+              onClick={close}
               className="mt-4 w-full rounded-2xl bg-[#3b3226] py-3 font-bold text-white"
             >
               닫기
             </button>
+            {confirming ? (
+              <div className="mt-3 rounded-2xl bg-[#fbeceb] p-3 text-center">
+                <p className="text-sm text-[#7a2b24]">
+                  이 편지를 지울까요? 지우면 되돌릴 수 없어요.
+                </p>
+                {delError && (
+                  <p role="alert" className="mt-1 text-sm font-bold text-[#c0392b]">
+                    {delError}
+                  </p>
+                )}
+                <div className="mt-2 flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setConfirming(false)}
+                    disabled={deleting}
+                    className="flex-1 rounded-xl bg-white py-2 text-sm font-bold text-[#3b3226]"
+                  >
+                    아니요
+                  </button>
+                  <button
+                    type="button"
+                    onClick={remove}
+                    disabled={deleting}
+                    className="flex-1 rounded-xl bg-[#c0392b] py-2 text-sm font-bold text-white disabled:opacity-60"
+                  >
+                    {deleting ? "지우는 중…" : "지우기"}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirming(true)}
+                className="mt-3 w-full text-center text-sm text-[#8a7a68] underline underline-offset-4"
+              >
+                이 편지 지우기
+              </button>
+            )}
           </div>
         </div>
       )}

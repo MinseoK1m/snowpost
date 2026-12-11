@@ -10,6 +10,16 @@ import { playSend } from "@/lib/sound";
 import { LETTER_TITLE, ga } from "@/lib/copy";
 
 const MAX = 500;
+const COOLDOWN_KEY = "snowpost-last-sent";
+const COOLDOWN_MS = 30_000;
+
+function lastSentAt() {
+  try {
+    return Number(localStorage.getItem(COOLDOWN_KEY)) || 0;
+  } catch {
+    return 0;
+  }
+}
 
 export default function LetterForm({
   globeId,
@@ -42,6 +52,15 @@ export default function LetterForm({
       setError("편지 내용을 적어주세요.");
       return;
     }
+    if (/https?:\/\/|www\./i.test(text) || /https?:\/\/|www\./i.test(sender)) {
+      setError("링크는 편지에 넣을 수 없어요. 마음만 담아주세요.");
+      return;
+    }
+    const wait = COOLDOWN_MS - (Date.now() - lastSentAt());
+    if (wait > 0) {
+      setError(`잠시 뒤에 다시 부칠 수 있어요. (${Math.ceil(wait / 1000)}초)`);
+      return;
+    }
     setBusy(true);
     setError("");
     const supabase = createClient();
@@ -71,9 +90,21 @@ export default function LetterForm({
     });
     setBusy(false);
     if (err) {
-      setError("편지를 부치지 못했어요. 잠시 뒤에 다시 해주세요.");
+      const m = err.message ?? "";
+      setError(
+        m.includes("links_not_allowed")
+          ? "링크는 편지에 넣을 수 없어요. 마음만 담아주세요."
+          : m.includes("too_many_letters")
+            ? "지금 편지가 한꺼번에 몰리고 있어요. 조금 있다가 다시 부쳐주세요."
+            : m.includes("mailbox_full")
+              ? "이 우체통은 편지가 가득 찼어요."
+              : "편지를 부치지 못했어요. 잠시 뒤에 다시 해주세요.",
+      );
       return;
     }
+    try {
+      localStorage.setItem(COOLDOWN_KEY, String(Date.now()));
+    } catch {}
     playSend();
     setSent(true);
     setBody("");

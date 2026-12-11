@@ -77,6 +77,7 @@ export default async function GlobePage({ params }: Props) {
     sender_name: l.sender_name,
     body: l.body,
     photoUrl: l.photo_path ? (urlByPath.get(l.photo_path) ?? null) : null,
+    photoPath: l.photo_path,
   }));
 
   return (
