@@ -185,48 +185,46 @@ export function playShake(power = 1) {
   const p = Math.min(1.6, power);
   const t = c.currentTime;
   const noise = sharedNoise(c);
-  // 흔드는 소리 전체 볼륨 (너무 시끄럽다는 의견에 낮췄어요)
   const bus = c.createGain();
-  bus.gain.value = 0.3;
+  bus.gain.value = 0.55;
   bus.connect(master);
 
-  // 1) 포근하게 깔리는 바람 같은 바닥 소리
-  {
+  // 폭닥폭닥: 베개나 눈덩이를 폭신하게 토닥이는 소리.
+  // 낮은 "둥" 소리(사인파)에 부드러운 바람 소리를 살짝 얹어요. 긁히는 높은 소리는 쓰지 않아요.
+  const puffs = 5 + Math.round(p * 2);
+  let at = t + 0.01;
+  for (let i = 0; i < puffs; i++) {
+    const fade = 1 - (i / puffs) * 0.55; // 뒤로 갈수록 조금씩 작아져요
+    const vol = (0.8 + Math.random() * 0.2) * fade * Math.min(1, 0.6 + p * 0.4);
+
+    // 둥: 짧게 떨어지는 낮은 소리 (폰 스피커에서도 들리는 높이)
+    const o = c.createOscillator();
+    o.type = "sine";
+    const f0 = 210 + Math.random() * 50;
+    o.frequency.setValueAtTime(f0, at);
+    o.frequency.exponentialRampToValueAtTime(f0 * 0.55, at + 0.2);
+    const og = c.createGain();
+    og.gain.setValueAtTime(0.0001, at);
+    og.gain.linearRampToValueAtTime(0.5 * vol, at + 0.025); // 느린 시작 = 폭신함
+    og.gain.exponentialRampToValueAtTime(0.0001, at + 0.28);
+    o.connect(og).connect(bus);
+    o.start(at);
+    o.stop(at + 0.3);
+
+    // 푸: 눈이 눌리는 듯한 아주 부드러운 숨소리
     const src = c.createBufferSource();
     src.buffer = noise;
     const lp = c.createBiquadFilter();
     lp.type = "lowpass";
-    lp.frequency.value = 1500;
-    const hp = c.createBiquadFilter();
-    hp.type = "highpass";
-    hp.frequency.value = 260;
-    const g = c.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(0.09 * p * NOISE_BOOST * 0.6, t + 0.28);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
-    src.connect(hp).connect(lp).connect(g).connect(bus);
-    src.start(t, Math.random() * 0.5, 1.7);
-  }
+    lp.frequency.value = 650 + Math.random() * 200;
+    const ng = c.createGain();
+    ng.gain.setValueAtTime(0.0001, at);
+    ng.gain.linearRampToValueAtTime(0.35 * vol * NOISE_BOOST * 0.35, at + 0.03);
+    ng.gain.exponentialRampToValueAtTime(0.0001, at + 0.2);
+    src.connect(lp).connect(ng).connect(bus);
+    src.start(at, Math.random() * 1.5, 0.24);
 
-  // 2) 샤라라락: 아주 짧고 고운 알갱이들이 흩어져요
-  const grains = 12 + Math.round(p * 4);
-  for (let i = 0; i < grains; i++) {
-    const k = i / grains;
-    const at = t + 0.02 + k * 0.95 + Math.random() * 0.04;
-    const dur = 0.05 + Math.random() * 0.08;
-    const src = c.createBufferSource();
-    src.buffer = noise;
-    const bp = c.createBiquadFilter();
-    bp.type = "bandpass";
-    bp.frequency.value = 2200 + Math.random() * 2800; // 귀에 쏘지 않도록 높은 음은 줄였어요
-    bp.Q.value = 1.6 + Math.random() * 1.6;
-    const g = c.createGain();
-    const vol = (0.11 + Math.random() * 0.09) * p * (1 - k * 0.6) * NOISE_BOOST;
-    g.gain.setValueAtTime(0.0001, at);
-    g.gain.linearRampToValueAtTime(vol, at + 0.01);
-    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-    src.connect(bp).connect(g).connect(bus);
-    src.start(at, Math.random() * 1.5, dur + 0.02);
+    at += 0.15 + Math.random() * 0.1;
   }
 }
 
