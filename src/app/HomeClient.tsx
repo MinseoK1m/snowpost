@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Prologue, { PROLOGUE_KEY } from "@/components/Prologue";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Snowball from "@/components/Snowball";
@@ -24,6 +25,18 @@ export default function HomeClient({
   globeSlug: string | null;
 }) {
   const router = useRouter();
+  const [prologue, setPrologue] = useState(false);
+  // 처음 찾아온 사람에게만 프롤로그를 보여줘요 (편지를 쓰고 넘어온 사람이나 로그인 직후는 건너뛰어요)
+  useEffect(() => {
+    let show = false;
+    try {
+      const q = new URLSearchParams(window.location.search);
+      show = !localStorage.getItem(PROLOGUE_KEY) && !q.get("from") && !q.get("login") && !loggedIn;
+    } catch {}
+    if (!show) return;
+    const id = window.setTimeout(() => setPrologue(true), 0);
+    return () => window.clearTimeout(id);
+  }, [loggedIn]);
   const [selected, setSelected] = useState(OBJECTS[0]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -59,6 +72,7 @@ export default function HomeClient({
       className="min-h-screen overflow-x-hidden px-5 pb-16 pt-8 transition-colors duration-700"
       style={{ background: palette.page, color: palette.ink }}
     >
+      {prologue && <Prologue onClose={() => setPrologue(false)} />}
       <div className="mx-auto flex max-w-md flex-col items-center">
         <p className="text-sm opacity-70">{SERVICE_NAME}</p>
 
@@ -177,7 +191,12 @@ export default function HomeClient({
           </ol>
         </section>
 
-        <footer className="mt-12 text-xs opacity-50">© 2026 소복소복 눈꽃 우체국</footer>
+        <footer className="mt-12 flex flex-col items-center gap-2 text-xs opacity-50">
+          <button type="button" onClick={() => setPrologue(true)} className="underline">
+            프롤로그 다시 보기
+          </button>
+          <span>© 2026 소복소복 눈꽃 우체국</span>
+        </footer>
       </div>
     </main>
   );

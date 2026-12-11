@@ -212,7 +212,73 @@ body {
   50% { transform: rotate(3deg); }
 }
 
+/* ===== 프롤로그: 종이를 오려 한 장씩 찍어 이은 스톱모션 ===== */
+/* 사물 속 움직임도 부드럽게 이어지지 않고 뚝뚝 끊겨 보이게 해요 */
+.stopmo [class*="obj-"],
+.stopmo [class*="animate-"] {
+  animation-timing-function: steps(4, end) !important;
+}
+.paper-grain {
+  background-color: #55648f;
+  background-image:
+    linear-gradient(180deg, #46557f 0%, #5f6f9a 55%, #8a97b8 100%),
+    radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1.4px),
+    radial-gradient(rgba(0, 0, 0, 0.08) 1px, transparent 1.4px);
+  background-size: 100% 100%, 7px 7px, 11px 11px;
+  background-position: 0 0, 0 0, 3px 5px;
+}
+/* 한 장씩 찍는 느낌: 0.2초마다 살짝 다른 자리로 */
+.cut-jitter { animation: cut-jitter 0.8s steps(1, end) infinite; }
+@keyframes cut-jitter {
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  25%  { transform: translate(1.5px, -1px) rotate(0.8deg); }
+  50%  { transform: translate(-1px, 1px) rotate(-0.7deg); }
+  75%  { transform: translate(1px, 1.5px) rotate(0.5deg); }
+}
+/* 종이를 옮겨 놓은 듯 뚝뚝 들어와요 */
+.cut-in-left { animation: cut-in-left 1s steps(6, end) both; }
+@keyframes cut-in-left {
+  from { transform: translateX(-130%) rotate(-10deg); }
+  to { transform: translateX(0) rotate(0deg); }
+}
+.cut-in-right { animation: cut-in-right 1s steps(6, end) both; }
+@keyframes cut-in-right {
+  from { transform: translateX(130%) rotate(10deg); }
+  to { transform: translateX(0) rotate(0deg); }
+}
+.cut-in-up { animation: cut-in-up 0.9s steps(5, end) both; }
+@keyframes cut-in-up {
+  from { transform: translateY(120%) rotate(6deg); }
+  to { transform: translateY(0) rotate(0deg); }
+}
+.cut-pop { animation: cut-pop 0.5s steps(4, end) both; }
+@keyframes cut-pop {
+  from { transform: scale(0.3) rotate(-12deg); opacity: 0; }
+  to { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+/* 눈송이 종이 조각이 뚝뚝 내려와요 */
+.cut-snow { animation: cut-snow 5s steps(14, end) infinite; }
+@keyframes cut-snow {
+  from { transform: translateY(-12vh) rotate(0deg); }
+  to { transform: translateY(112vh) rotate(160deg); }
+}
+/* 편지가 한 장씩 내려와 쌓여요 */
+.cut-letter { animation: cut-letter 2.4s steps(9, end) both; }
+@keyframes cut-letter {
+  from { transform: translateY(-70vh) rotate(-30deg); }
+  to { transform: translateY(0) rotate(var(--rot, 0deg)); }
+}
+.cut-text { animation: cut-text 0.6s steps(3, end) both; }
+@keyframes cut-text {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .cut-jitter, .cut-in-left, .cut-in-right, .cut-in-up, .cut-pop,
+  .cut-snow, .cut-letter, .cut-text {
+    animation: none;
+  }
   .obj-blink, .obj-breathe, .obj-scarf, .obj-hop, .obj-arm-l, .obj-arm-r,
   .obj-leg-a, .obj-leg-b, .obj-wag, .obj-ear, .obj-nod, .obj-smoke,
   .obj-flicker, .obj-twinkle, .obj-rock {
