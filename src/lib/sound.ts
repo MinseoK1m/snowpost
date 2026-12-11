@@ -169,8 +169,6 @@ function noiseBuffer(c: AudioContext, dur: number) {
   return buf;
 }
 
-const TWINKLE = [2093, 2349.3, 2637, 3136]; // C7 D7 E7 G7 (아주 작은 반짝임용)
-
 // 잡음을 좁은 대역으로 걸러내면 소리가 많이 줄어서, 그만큼 키워 줘요
 const NOISE_BOOST = 5;
 
@@ -187,6 +185,10 @@ export function playShake(power = 1) {
   const p = Math.min(1.6, power);
   const t = c.currentTime;
   const noise = sharedNoise(c);
+  // 흔드는 소리 전체 볼륨 (너무 시끄럽다는 의견에 낮췄어요)
+  const bus = c.createGain();
+  bus.gain.value = 0.3;
+  bus.connect(master);
 
   // 1) 포근하게 깔리는 바람 같은 바닥 소리
   {
@@ -202,12 +204,12 @@ export function playShake(power = 1) {
     g.gain.setValueAtTime(0.0001, t);
     g.gain.linearRampToValueAtTime(0.09 * p * NOISE_BOOST * 0.6, t + 0.28);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
-    src.connect(hp).connect(lp).connect(g).connect(master);
+    src.connect(hp).connect(lp).connect(g).connect(bus);
     src.start(t, Math.random() * 0.5, 1.7);
   }
 
   // 2) 샤라라락: 아주 짧고 고운 알갱이들이 흩어져요
-  const grains = 16 + Math.round(p * 6);
+  const grains = 12 + Math.round(p * 4);
   for (let i = 0; i < grains; i++) {
     const k = i / grains;
     const at = t + 0.02 + k * 0.95 + Math.random() * 0.04;
@@ -216,21 +218,15 @@ export function playShake(power = 1) {
     src.buffer = noise;
     const bp = c.createBiquadFilter();
     bp.type = "bandpass";
-    bp.frequency.value = 2600 + Math.random() * 4400; // 폰 스피커에서도 들리게 너무 높지 않게
+    bp.frequency.value = 2200 + Math.random() * 2800; // 귀에 쏘지 않도록 높은 음은 줄였어요
     bp.Q.value = 1.6 + Math.random() * 1.6;
     const g = c.createGain();
     const vol = (0.11 + Math.random() * 0.09) * p * (1 - k * 0.6) * NOISE_BOOST;
     g.gain.setValueAtTime(0.0001, at);
     g.gain.linearRampToValueAtTime(vol, at + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-    src.connect(bp).connect(g).connect(master);
+    src.connect(bp).connect(g).connect(bus);
     src.start(at, Math.random() * 1.5, dur + 0.02);
-  }
-
-  // 3) 눈에 반짝 빛이 스치는 듯한 아주 작은 소리
-  for (let i = 0; i < 3; i++) {
-    const f = TWINKLE[Math.floor(Math.random() * TWINKLE.length)];
-    chime(c, t + 0.1 + i * 0.22 + Math.random() * 0.1, f, 0.55, 0.02);
   }
 }
 
